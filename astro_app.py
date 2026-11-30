@@ -6,7 +6,7 @@ from skyfield.api import load
 from skyfield.framelib import ecliptic_frame
 
 # ၁။ စာမျက်နှာ အပြင်အဆင် သတ်မှတ်ခြင်း
-st.set_page_config(page_title="မြန်မာ့နက္ခတ်ဗေဒင် စနစ်", page_icon="🪐", layout="wide")
+st.set_page_config(page_title="သိပ္ပံနည်းကျ မြန်မာ့နက္ခတ်ဗေဒင် စနစ်", page_icon="🪐", layout="wide")
 
 # Skyfield ဒေတာများကို Cache လုပ်၍ ခေါ်ယူခြင်း (ဝက်ဘ်ဆိုက် မြန်ဆန်စေရန်)
 @st.cache_resource
@@ -108,7 +108,7 @@ def find_nakshatra(degree):
     return NAKSHATRAS[int(degree // (360.0 / 27.0)) % 27]
 
 # ၄။ Web App မျက်နှာပြင် (UI)
-st.title("🪐 လာဟီရီ နက္ခတ်ဗေဒင်နှင့် ဇာတာတွက်ချက်မှု စနစ်")
+st.title("🪐 သိပ္ပံနည်းဖြင့် လာဟီရီ နက္ခတ်ဗေဒင်နှင့် ဇာတာတွက်ချက်မှု စနစ်")
 
 with st.sidebar:
     st.header("📋 ဇာတာရှင် အချက်အလက်")
