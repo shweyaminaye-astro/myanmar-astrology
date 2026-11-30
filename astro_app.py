@@ -112,7 +112,19 @@ st.title("🪐 လာဟီရီ နက္ခတ်ဗေဒင်နှင့�
 with st.sidebar:
     st.header("📋 ဇာတာရှင် အချက်အလက်")
     name = st.text_input("အမည်", value="ဇာတာရှင်")
-    birth_date = st.date_input("မွေးသက္ကရာဇ်", value=date(1978, 2, 3), min_value=date(1900, 1, 1), max_value=date.today())
+    st.write("မွေးသက္ကရာဇ်")
+    col_y, col_m, col_d = st.columns(3)
+    with col_y:
+        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=48)
+    with col_m:
+        b_month = st.selectbox("လ", list(range(1, 13)), index=1)
+    with col_d:
+        b_day = st.selectbox("ရက်", list(range(1, 32)), index=2)
+    try:
+        birth_date = date(b_year, b_month, b_day)
+    except ValueError:
+        st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
+        st.stop()
     birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(7, 15))
     city = st.selectbox("မွေးဖွားရာမြို့", list(CITIES.keys()), index=2)
     calculate_btn = st.button("🔮 ဇာတာ တွက်ချက်မည်", use_container_width=True)
