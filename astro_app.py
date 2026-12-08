@@ -154,7 +154,7 @@ def find_nakshatra(degree):
     return NAKSHATRAS[int(degree // (360.0 / 27.0)) % 27]
 
 # ၄။ Web App မျက်နှာပြင် (UI)
-st.subheader("🪐 သိပ္ပံနည်းဖြင့် လာဟီရီ နက္ခတ်ဗေဒင်နှင့် ဇာတာတွက်ချက်မှု စနစ်")
+st.subheader("🪐 Shweyamin Astro သိပ္ပံနည်းဖြင့် လာဟီရီ နက္ခတ်ဗေဒင်နှင့် ဇာတာတွက်ချက်မှု စနစ်")
 with st.sidebar:
     st.header("📋 ဇာတာရှင် အချက်အလက်")
     name = st.text_input("အမည်", value="ဇာတာရှင်")
