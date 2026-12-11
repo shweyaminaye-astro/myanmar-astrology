@@ -344,7 +344,7 @@ def render_myanmar_rasi_chart(lagna_zodiac, lagna_deg, planets_data):
       </svg>
     </div>
     """
-   with tab1:
+    with tab1:
         import streamlit.components.v1 as components
 
         # house_list ထဲမှ လဂ်နှင့် ဂြိုဟ်တည်နေရာများကို လေးထောင့်ဇာတာခွင်အတွက် စုစည်းခြင်း
@@ -450,4 +450,7 @@ def render_myanmar_rasi_chart(lagna_zodiac, lagna_deg, planets_data):
 
         df_houses = pd.DataFrame(house_list)
         st.dataframe(df_houses, use_container_width=True, hide_index=True)
-     
+           
+
+       
+             
