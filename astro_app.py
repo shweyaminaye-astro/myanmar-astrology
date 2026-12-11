@@ -232,7 +232,119 @@ if calculate_btn:
         })
 
     tab1, tab2 = st.tabs(["📊 ဂြိုဟ်သွားဂြိုဟ်လာ နှင့် ဘာဝဇယား (အပြည့်အစုံ)", "🌟 ယနေ့ နေ့စဉ်ဟောစာတမ်း"])
+    import streamlit.components.v1 as components
+
+def render_myanmar_rasi_chart(lagna_zodiac, lagna_deg, planets_data):
+    # မိဿ (0) မှ မိန် (11) အထိ ၁၂ ရာသီ အစဉ်လိုက်
+    zodiac_list = ["မိဿ", "ပြိဿ", "မေထုန်", "ကရကဋ်", "သိဟ်", "ကန်", "တူ", "ဗြိစ္ဆာ", "ဓနု", "မကာရ", "ကုမ်", "မိန်"]
     
+    # ရာသီတစ်ခုချင်းစီအတွက် ဂြိုဟ်စာရင်း စုစည်းခြင်း
+    box_items = {z: [] for z in zodiac_list}
+    
+    # လဂ် (I) ထည့်သွင်းခြင်း
+    if lagna_zodiac in box_items:
+        box_items[lagna_zodiac].append(f"<span style='color:#d32f2f; font-weight:bold;'>လဂ် {int(lagna_deg)}°</span>")
+        
+    # ဂြိုဟ်များ (ဂဏန်းသင်္ကေတနှင့် ဒီဂရီ) ထည့်သွင်းခြင်း
+    planet_short = {
+        "တနင်္ဂနွေ (Sun)": "၁", "တနင်္လာ (Moon)": "၂", "အင်္ဂါ (Mars)": "၃",
+        "ဗုဒ္ဓဟူး (Mercury)": "၄", "ကြာသပတေး (Jupiter)": "၅", "သောကြာ (Venus)": "၆",
+        "စနေ (Saturn)": "၀", "ရာဟု (Rahu)": "၈", "ကိတ် (Ketu)": "၉"
+    }
+    
+    for p in planets_data:
+        p_name = p.get("ဂြိုဟ်", "")
+        z_name = p.get("ရာသီ", "")
+        deg_val = p.get("ဒီဂရီ", 0)
+        short_lbl = planet_short.get(p_name, p_name[:2])
+        if z_name in box_items:
+            box_items[z_name].append(f"{short_lbl} ({int(deg_val)}°)")
+
+    def get_txt(z):
+        return "<br>".join(box_items[z])
+
+    html_code = f"""
+    <div style="display:flex; justify-content:center; margin:10px 0; font-family:sans-serif;">
+      <svg width="340" height="340" viewBox="0 0 360 360" style="background:#fffdf7; border:2px solid #d4af37; border-radius:6px;">
+        <!-- ဇယားကွက် မျဉ်းကြောင်းများ -->
+        <line x1="120" y1="0" x2="120" y2="360" stroke="#d4af37" stroke-width="2"/>
+        <line x1="240" y1="0" x2="240" y2="360" stroke="#d4af37" stroke-width="2"/>
+        <line x1="0" y1="120" x2="360" y2="120" stroke="#d4af37" stroke-width="2"/>
+        <line x1="0" y1="240" x2="360" y2="240" stroke="#d4af37" stroke-width="2"/>
+        
+        <!-- ထောင့်ဖြတ်မျဉ်း ၄ ကြောင်း -->
+        <line x1="0" y1="0" x2="120" y2="120" stroke="#4caf50" stroke-width="1.5"/>
+        <line x1="360" y1="0" x2="240" y2="120" stroke="#4caf50" stroke-width="1.5"/>
+        <line x1="0" y1="360" x2="120" y2="240" stroke="#4caf50" stroke-width="1.5"/>
+        <line x1="360" y1="360" x2="240" y2="240" stroke="#4caf50" stroke-width="1.5"/>
+
+        <!-- အလယ်ကွက် ခေါင်းစဉ် -->
+        <text x="180" y="175" text-anchor="middle" font-size="16" font-weight="bold" fill="#8d6e63">ရာသီစက်</text>
+        <text x="180" y="198" text-anchor="middle" font-size="12" fill="#a1887f">(Rasi Chart)</text>
+
+        <!-- ၁။ မိဿ (အပေါ်အလယ်) -->
+        <foreignObject x="122" y="4" width="116" height="112">
+          <div style="font-size:12px; text-align:center; color:#222;"><b style="color:#9e9e9e; font-size:10px;">မိဿ</b><br>{get_txt("မိဿ")}</div>
+        </foreignObject>
+
+        <!-- ၂။ ပြိဿ (ဘယ်အပေါ် အထက်ခြမ်း) -->
+        <foreignObject x="35" y="2" width="82" height="75">
+          <div style="font-size:11px; text-align:right; color:#222;"><b style="color:#9e9e9e; font-size:10px;">ပြိဿ</b><br>{get_txt("ပြိဿ")}</div>
+        </foreignObject>
+
+        <!-- ၃။ မေထုန် (ဘယ်အပေါ် အောက်ခြမ်း) -->
+        <foreignObject x="4" y="38" width="78" height="80">
+          <div style="font-size:11px; text-align:left; color:#222;"><b style="color:#9e9e9e; font-size:10px;">မေထုန်</b><br>{get_txt("မေထုန်")}</div>
+        </foreignObject>
+
+        <!-- ၄။ ကရကဋ် (ဘယ်အလယ်) -->
+        <foreignObject x="4" y="124" width="112" height="112">
+          <div style="font-size:12px; text-align:center; color:#222;"><b style="color:#9e9e9e; font-size:10px;">ကရကဋ်</b><br>{get_txt("ကရကဋ်")}</div>
+        </foreignObject>
+
+        <!-- ၅။ သိဟ် (ဘယ်အောက် အထက်ခြမ်း) -->
+        <foreignObject x="4" y="242" width="78" height="80">
+          <div style="font-size:11px; text-align:left; color:#222;"><b style="color:#9e9e9e; font-size:10px;">သိဟ်</b><br>{get_txt("သိဟ်")}</div>
+        </foreignObject>
+
+        <!-- ၆။ ကန် (ဘယ်အောက် အောက်ခြမ်း) -->
+        <foreignObject x="35" y="280" width="82" height="76">
+          <div style="font-size:11px; text-align:right; color:#222;"><b style="color:#9e9e9e; font-size:10px;">ကန်</b><br>{get_txt("ကန်")}</div>
+        </foreignObject>
+
+        <!-- ၇။ တူ (အောက်အလယ်) -->
+        <foreignObject x="122" y="244" width="116" height="112">
+          <div style="font-size:12px; text-align:center; color:#222;"><b style="color:#9e9e9e; font-size:10px;">တူ</b><br>{get_txt("တူ")}</div>
+        </foreignObject>
+
+        <!-- ၈။ ဗြိစ္ဆာ (ညာအောက် အောက်ခြမ်း) -->
+        <foreignObject x="242" y="280" width="82" height="76">
+          <div style="font-size:11px; text-align:left; color:#222;"><b style="color:#9e9e9e; font-size:10px;">ဗြိစ္ဆာ</b><br>{get_txt("ဗြိစ္ဆာ")}</div>
+        </foreignObject>
+
+        <!-- ၉။ ဓနု (ညာအောက် အထက်ခြမ်း) -->
+        <foreignObject x="278" y="242" width="78" height="80">
+          <div style="font-size:11px; text-align:right; color:#222;"><b style="color:#9e9e9e; font-size:10px;">ဓနု</b><br>{get_txt("ဓနု")}</div>
+        </foreignObject>
+
+        <!-- ၁၀။ မကာရ (ညာအလယ်) -->
+        <foreignObject x="244" y="124" width="112" height="112">
+          <div style="font-size:12px; text-align:center; color:#222;"><b style="color:#9e9e9e; font-size:10px;">မကာရ</b><br>{get_txt("မကာရ")}</div>
+        </foreignObject>
+
+        <!-- ၁၁။ ကုမ် (ညာအပေါ် အောက်ခြမ်း) -->
+        <foreignObject x="278" y="38" width="78" height="80">
+          <div style="font-size:11px; text-align:right; color:#222;"><b style="color:#9e9e9e; font-size:10px;">ကုမ်</b><br>{get_txt("ကုမ်")}</div>
+        </foreignObject>
+
+        <!-- ၁၂။ မိန် (ညာအပေါ် အထက်ခြမ်း) -->
+        <foreignObject x="242" y="2" width="82" height="75">
+          <div style="font-size:11px; text-align:left; color:#222;"><b style="color:#9e9e9e; font-size:10px;">မိန်</b><br>{get_txt("မိန်")}</div>
+        </foreignObject>
+      </svg>
+    </div>
+    """
+    components.html(html_code, height=365)
     with tab1:
         df_houses = pd.DataFrame(house_list)
         st.dataframe(df_houses, use_container_width=True, hide_index=True)
