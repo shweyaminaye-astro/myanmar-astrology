@@ -253,3 +253,78 @@ if calc_btn or True:
           <svg width="340" height="340" viewBox="0 0 360 360" style="background:#fffdf7; border:2px solid #d4af37; border-radius:6px;">
             <line x1="120" y1="0" x2="120" y2="360" stroke="#d4af37" stroke-width="2"/>
             <line x1="240" y1="0" x2="240" y2="360" stroke="#d4af37" stroke-width="2"/>
+   မိဿ
+{get_txt("မိဿ")}
+
+
+ပြိဿ
+{get_txt("ပြိဿ")}
+
+
+မေထုန်
+{get_txt("မေထုန်")}
+
+
+ကရကဋ်
+{get_txt("ကရကဋ်")}
+
+
+သိဟ်
+{get_txt("သိဟ်")}
+
+
+ကန်
+{get_txt("ကန်")}
+
+
+တူ
+{get_txt("တူ")}
+
+
+ဗြိစ္ဆာ
+{get_txt("ဗြိစ္ဆာ")}
+
+
+ဓနု
+{get_txt("ဓနု")}
+
+
+မကာရ
+{get_txt("မကာရ")}
+
+
+ကုမ်
+{get_txt("ကုမ်")}
+
+
+မိန်
+{get_txt("မိန်")}
+
+
+
+"""
+components.html(html_code, height=365)
+df_houses = pd.DataFrame(house_list)
+st.dataframe(df_houses, use_container_width=True, hide_index=True)
+csv_data = df_houses.to_csv(index=False).encode('utf-8-sig')
+st.download_button("📥 ဇာတာအချက်အလက် (CSV) ဒေါင်းလုဒ်ဆွဲရန်", data=csv_data, file_name=f"{name}_astrology.csv", mime="text/csv")
+with tab2:
+now_utc = datetime.now(timezone.utc)
+t_now = ts.from_datetime(now_utc)
+ayanamsha_now = get_lahiri_ayanamsa(t_now)
+transit_moon_deg = get_sidereal_lon('moon', t_now, ayanamsha_now)
+natal_nak_idx = int(natal_moon_deg // (360.0 / 27.0))
+transit_nak_idx = int(transit_moon_deg // (360.0 / 27.0))
+tara_num = (((transit_nak_idx - natal_nak_idx) % 27) % 9) + 1
+tara_name, tara_desc = TARA_INFO[tara_num]
+natal_rasi = int(natal_moon_deg // 30.0)
+transit_rasi = int(transit_moon_deg // 30.0)
+moon_house = ((transit_rasi - natal_rasi) % 12) + 1
+col1, col2 = st.columns(2)
+with col1:
+st.metric("မွေးနက္ခတ်", NAKSHATRAS[natal_nak_idx], f"{natal_moon_deg:.2f}°")
+st.metric("ယနေ့ ကျရောက်သော တာရာ", tara_name, tara_desc)
+with col2:
+st.metric("ယနေ့ ကောဇာနက္ခတ်", NAKSHATRAS[transit_nak_idx], f"{transit_moon_deg:.2f}°")
+st.metric("စန်းကောဇာ တည်နေရာ", f"မွေးစန်းမှ {moon_house} တန့်မြောက်", find_zodiac(transit_moon_deg))
+st.info(f"ယနေ့အတွက် ဟောကိန်း: {MOON_TRANSIT_HOUSES[moon_house]}")         
