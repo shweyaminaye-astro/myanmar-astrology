@@ -178,7 +178,8 @@ house_list = []
 box_items = {z: [] for z in ZODIAC_SIGNS}
 lagna_z = find_zodiac(lagna_deg)
 O, C = chr(60), chr(62)
-box_items[lagna_z].append(f"{O}b style='color:#d32f2f;'{C}လဂ် {int(lagna_deg % 30)}°{O}/b{C}")house_list.append({"ဂြိုဟ် / လဂ်": "လဂ် (Ascendant)", "ရာသီ": lagna_z, "ဘာဝ": "၁ တန့် (တနု)", "ဒီဂရီ": format_deg(lagna_deg), "နက္ခတ်": find_nakshatra(lagna_deg)})
+box_items[lagna_z].append(f"{O}b style='color:#d32f2f;'{C}လဂ် {int(lagna_deg % 30)}°{O}/b{C}")
+house_list.append({"ဂြိုဟ် / လဂ်": "လဂ် (Ascendant)", "ရာသီ": lagna_z, "ဘာဝ": "၁ တန့် (တနု)", "ဒီဂရီ": format_deg(lagna_deg), "နက္ခတ်": find_nakshatra(lagna_deg)})
 natal_moon_deg = 0.0
 for p_name, p_key, p_num in planets:
 p_deg = get_sidereal_lon(p_key, t_birth, ayanamsha)
