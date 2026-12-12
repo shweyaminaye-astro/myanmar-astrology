@@ -140,7 +140,8 @@ def build_chart_svg(box_items):
         + fo_all + f'{O}/svg{C}{O}/div{C}'
     )
 
-with st.sidebar:
+
+  with st.sidebar:
     st.header("📝 ဇာတာရှင် အချက်အလက်")
     name = st.text_input("အမည်", value="ဇာတာရှင်")
     st.write("မွေးသက္ကရာဇ်")
@@ -158,64 +159,63 @@ with st.sidebar:
         st.stop()
     birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
     city = st.selectbox("မွေးဖွားရာမြို့", list(CITIES.keys()), index=1)
-    st.button("🔮 ဇာတာ တွက်ချက်မည်", use_container_width=True, type="primary")
+    calc_btn = st.button("🔮 ဇာတာ တွက်ချက်မည်", use_container_width=True, type="primary")
 
-lat, lon = CITIES[city]
-utc_dt = (datetime.combine(birth_date, birth_time) - timedelta(hours=6, minutes=30)).replace(tzinfo=timezone.utc)
-t_birth = ts.from_datetime(utc_dt)
-ayanamsha = get_lahiri_ayanamsa(t_birth)
-lagna_deg = calculate_lagna(t_birth, lat, lon, ayanamsha)
-lagna_rasi_idx = int(lagna_deg // 30.0)
+if calc_btn:
+    lat, lon = CITIES[city]
+    utc_dt = (datetime.combine(birth_date, birth_time) - timedelta(hours=6, minutes=30)).replace(tzinfo=timezone.utc)
+    t_birth = ts.from_datetime(utc_dt)
+    ayanamsha = get_lahiri_ayanamsa(t_birth)
+    lagna_deg = calculate_lagna(t_birth, lat, lon, ayanamsha)
+    lagna_rasi_idx = int(lagna_deg // 30.0)
 
-planets = [
-    ("တနင်္ဂနွေ (Sun)", "sun", "၁"), ("တနင်္လာ (Moon)", "moon", "၂"), ("အင်္ဂါ (Mars)", "mars", "၃"),
-    ("ဗုဒ္ဓဟူး (Mercury)", "mercury", "၄"), ("ကြာသပတေး (Jupiter)", "jupiter barycenter", "၅"),
-    ("သောကြာ (Venus)", "venus", "၆"), ("စနေ (Saturn)", "saturn barycenter", "၀"),
-    ("ရာဟု (Rahu)", "rahu", "၈"), ("ကိတ် (Ketu)", "ketu", "၉")
-]
+    planets = [
+        ("တနင်္ဂနွေ (Sun)", "sun", "၁"), ("တနင်္လာ (Moon)", "moon", "၂"), ("အင်္ဂါ (Mars)", "mars", "၃"),
+        ("ဗုဒ္ဓဟူး (Mercury)", "mercury", "၄"), ("ကြာသပတေး (Jupiter)", "jupiter barycenter", "၅"),
+        ("သောကြာ (Venus)", "venus", "၆"), ("စနေ (Saturn)", "saturn barycenter", "၀"),
+        ("ရာဟု (Rahu)", "rahu", "၈"), ("ကိတ် (Ketu)", "ketu", "၉")
+    ]
 
-house_list = []
-box_items = {z: [] for z in ZODIAC_SIGNS}
-lagna_z = find_zodiac(lagna_deg)
-O, C = chr(60), chr(62)
-box_items[lagna_z].append(f"{O}b style='color:#d32f2f;'{C}လဂ် {int(lagna_deg % 30)}°{O}/b{C}")
-house_list.append({"ဂြိုဟ် / လဂ်": "လဂ် (Ascendant)", "ရာသီ": lagna_z, "ဘာဝ": "၁ တန့် (တနု)", "ဒီဂရီ": format_deg(lagna_deg), "နက္ခတ်": find_nakshatra(lagna_deg)})
+    house_list = []
+    box_items = {z: [] for z in ZODIAC_SIGNS}
+    lagna_z = find_zodiac(lagna_deg)
+    O, C = chr(60), chr(62)
+    box_items[lagna_z].append(f"{O}b style='color:#d32f2f;'{C}လဂ် {int(lagna_deg % 30)}°{O}/b{C}")
+    house_list.append({"ဂြိုဟ် / လဂ်": "လဂ် (Ascendant)", "ရာသီ": lagna_z, "ဘာဝ": "၁ တန့် (တနု)", "ဒီဂရီ": format_deg(lagna_deg), "နက္ခတ်": find_nakshatra(lagna_deg)})
 
-natal_moon_deg = 0.0
-for p_name, p_key, p_num in planets:
-    p_deg = get_sidereal_lon(p_key, t_birth, ayanamsha)
-    if p_key == "moon":
-        natal_moon_deg = p_deg
-    bhava_num = ((int(p_deg // 30.0) - lagna_rasi_idx) % 12) + 1
-    p_z = find_zodiac(p_deg)
-    box_items[p_z].append(f"{p_num} ({int(p_deg % 30)}°)")
-    house_list.append({"ဂြိုဟ် / လဂ်": p_name, "ရာသီ": p_z, "ဘာဝ": f"{bhava_num} တန့်", "ဒီဂရီ": format_deg(p_deg), "နက္ခတ်": find_nakshatra(p_deg)})
+    natal_moon_deg = 0.0
+    for p_name, p_key, p_num in planets:
+        p_deg = get_sidereal_lon(p_key, t_birth, ayanamsha)
+        if p_key == "moon":
+            natal_moon_deg = p_deg
+        bhava_num = ((int(p_deg // 30.0) - lagna_rasi_idx) % 12) + 1
+        p_z = find_zodiac(p_deg)
+        box_items[p_z].append(f"{p_num} ({int(p_deg % 30)}°)")
+        house_list.append({"ဂြိုဟ် / လဂ်": p_name, "ရာသီ": p_z, "ဘာဝ": f"{bhava_num} တန့်", "ဒီဂရီ": format_deg(p_deg), "နက္ခတ်": find_nakshatra(p_deg)})
 
-st.success(f"**{name}** | မွေးရက်: {birth_date} {birth_time} | မြို့: {city} | အယနံသ: {ayanamsha:.4f}°")
-tab1, tab2 = st.tabs(["📊 ရာသီစက်နှင့် ဂြိုဟ်တည်နေရာ", "🌙 ယနေ့ တာရာနှင့် စန်းကောဇာ ဟောစာတမ်း"])
+    st.success(f"**{name}** | မွေးရက်: {birth_date} {birth_time} | မြို့: {city} | အယနံသ: {ayanamsha:.4f}°")
+    tab1, tab2 = st.tabs(["📊 ရာသီစက်နှင့် ဂြိုဟ်တည်နေရာ", "🌙 ယနေ့ တာရာနှင့် စန်းကောဇာ ဟောစာတမ်း"])
 
-with tab1:
-    components.html(build_chart_svg(box_items), height=365)
-    df_houses = pd.DataFrame(house_list)
-    st.dataframe(df_houses, use_container_width=True, hide_index=True)
-    st.download_button("📥 ဇာတာအချက်အလက် (CSV) ဒေါင်းလုဒ်ဆွဲရန်", data=df_houses.to_csv(index=False).encode('utf-8-sig'), file_name=f"{name}_astrology.csv", mime="text/csv")
+    with tab1:
+        components.html(build_chart_svg(box_items), height=365)
+        df_houses = pd.DataFrame(house_list)
+        st.dataframe(df_houses, use_container_width=True, hide_index=True)
+        st.download_button("📥 ဇာတာအချက်အလက် (CSV) ဒေါင်းလုဒ်ဆွဲရန်", data=df_houses.to_csv(index=False).encode('utf-8-sig'), file_name=f"{name}_astrology.csv", mime="text/csv")
 
-with tab2:
-    t_now = ts.from_datetime(datetime.now(timezone.utc))
-    transit_moon_deg = get_sidereal_lon('moon', t_now, get_lahiri_ayanamsa(t_now))
-    natal_nak_idx = int(natal_moon_deg // (360.0 / 27.0))
-    transit_nak_idx = int(transit_moon_deg // (360.0 / 27.0))
-    tara_name, tara_desc = TARA_INFO[(((transit_nak_idx - natal_nak_idx) % 27) % 9) + 1]
-    moon_house = ((int(transit_moon_deg // 30.0) - int(natal_moon_deg // 30.0)) % 12) + 1
-    col1, col2 = st.columns(2)
-    with col1:
-        st.metric("မွေးနက္ခတ်", NAKSHATRAS[natal_nak_idx], f"{natal_moon_deg:.2f}°")
-        st.metric("ယနေ့ ကျရောက်သော တာရာ", tara_name, tara_desc)
-    with col2:
-        st.metric("ယနေ့ ကောဇာနက္ခတ်", NAKSHATRAS[transit_nak_idx], f"{transit_moon_deg:.2f}°")
-        st.metric("စန်းကောဇာ တည်နေရာ", f"မွေးစန်းမှ {moon_house} တန့်မြောက်", find_zodiac(transit_moon_deg))
-    st.info(f"**ယနေ့အတွက် ဟောကိန်း:** {MOON_TRANSIT_HOUSES[moon_house]}")
+    with tab2:
+        t_now = ts.from_datetime(datetime.now(timezone.utc))
+        transit_moon_deg = get_sidereal_lon('moon', t_now, get_lahiri_ayanamsa(t_now))
+        natal_nak_idx = int(natal_moon_deg // (360.0 / 27.0))
+        transit_nak_idx = int(transit_moon_deg // (360.0 / 27.0))
+        tara_name, tara_desc = TARA_INFO[(((transit_nak_idx - natal_nak_idx) % 27) % 9) + 1]
+        moon_house = ((int(transit_moon_deg // 30.0) - int(natal_moon_deg // 30.0)) % 12) + 1
+        col1, col2 = st.columns(2)
+        with col1:
+            st.metric("မွေးနက္ခတ်", NAKSHATRAS[natal_nak_idx], f"{natal_moon_deg:.2f}°")
+            st.metric("ယနေ့ ကျရောက်သော တာရာ", tara_name, tara_desc)
+        with col2:
+            st.metric("ယနေ့ ကောဇာနက္ခတ်", NAKSHATRAS[transit_nak_idx], f"{transit_moon_deg:.2f}°")
+            st.metric("စန်းကောဇာ တည်နေရာ", f"မွေးစန်းမှ {moon_house} တန့်မြောက်", find_zodiac(transit_moon_deg))
+        st.info(f"**ယနေ့အတွက် ဟောကိန်း:** {MOON_TRANSIT_HOUSES[moon_house]}")
 else:
-    st.info("👈 ဘယ်ဘက်အကွက်တွင် အချက်အလက်များ ထည့်သွင်းပြီး **'ဇာတာ တွက်ချက်မည်'** ခလုတ်ကို နှိပ်ပါ။")
-
-
+    st.info("👉 ဘယ်ဘက်အပေါ်ထောင့်ရှိ >> ခလုတ်ကို နှိပ်၍ မွေးသက္ကရာဇ် အချက်အလက်များ ထည့်သွင်းပြီး '🔮 ဇာတာ တွက်ချက်မည်' ကို နှိပ်ပါ")
