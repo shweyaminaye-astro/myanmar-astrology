@@ -146,18 +146,18 @@ with st.sidebar:
     st.write("မွေးသက္ကရာဇ်")
     col_y, col_m, col_d = st.columns(3)
     with col_y:
-        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=48)
+        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26)
     with col_m:
-        b_month = st.selectbox("လ", list(range(1, 13)), index=1)
+        b_month = st.selectbox("လ", list(range(1, 13)), index=0)
     with col_d:
-        b_day = st.selectbox("ရက်", list(range(1, 32)), index=2)
+        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0)
     try:
         birth_date = date(b_year, b_month, b_day)
     except ValueError:
         st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
         st.stop()
-    birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(7, 15))
-    city = st.selectbox("မွေးဖွားရာမြို့", list(CITIES.keys()), index=2)
+    birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
+    city = st.selectbox("မွေးဖွားရာမြို့", list(CITIES.keys()), index=1)
     st.button("🔮 ဇာတာ တွက်ချက်မည်", use_container_width=True, type="primary")
 
 lat, lon = CITIES[city]
@@ -215,5 +215,7 @@ with tab2:
         st.metric("ယနေ့ ကောဇာနက္ခတ်", NAKSHATRAS[transit_nak_idx], f"{transit_moon_deg:.2f}°")
         st.metric("စန်းကောဇာ တည်နေရာ", f"မွေးစန်းမှ {moon_house} တန့်မြောက်", find_zodiac(transit_moon_deg))
     st.info(f"**ယနေ့အတွက် ဟောကိန်း:** {MOON_TRANSIT_HOUSES[moon_house]}")
+else:
+    st.info("👈 ဘယ်ဘက်အကွက်တွင် အချက်အလက်များ ထည့်သွင်းပြီး **'ဇာတာ တွက်ချက်မည်'** ခလုတ်ကို နှိပ်ပါ။")
 
 
