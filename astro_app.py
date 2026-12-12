@@ -139,9 +139,7 @@ def build_chart_svg(box_items):
         f'{O}text x="180" y="198" text-anchor="middle" font-size="12" fill="#a1887f"{C}(Rasi Chart){O}/text{C}'
         + fo_all + f'{O}/svg{C}{O}/div{C}'
     )
-
-
-  with st.sidebar:
+with st.sidebar:
     st.header("📝 ဇာတာရှင် အချက်အလက်")
     name = st.text_input("အမည်", value="ဇာတာရှင်")
     st.write("မွေးသက္ကရာဇ်")
