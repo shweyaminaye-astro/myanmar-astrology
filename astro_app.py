@@ -119,22 +119,28 @@ def build_chart_svg(box_items, title="ရာသီစက်", sub="(Rasi Chart)"
     O, C = chr(60), chr(62)
     BR = O + "br" + C
     boxes = [
-        ("မိဿ", 122, 4, 116, 112, "center", 12), ("ပြိဿ", 35, 2, 82, 75, "right", 11),
-        ("မေထုန်", 4, 38, 78, 80, "left", 11), ("ကရကဋ်", 4, 124, 112, 112, "center", 12),
-        ("သိဟ်", 4, 242, 78, 80, "left", 11), ("ကန်", 35, 280, 82, 76, "right", 11),
-        ("တူ", 122, 244, 116, 112, "center", 12), ("ဗြိစ္ဆာ", 242, 280, 82, 76, "left", 11),
-        ("ဓနု", 278, 242, 78, 80, "right", 11), ("မကာရ", 244, 124, 112, 112, "center", 12),
-        ("ကုမ်", 278, 38, 78, 80, "right", 11), ("မိန်", 242, 2, 82, 75, "left", 11),
+        ("မိဿ", 122, 4, 116, 112, "center", "flex-start", 17),
+        ("ပြိဿ", 25, 2, 92, 112, "right", "flex-start", 15),
+        ("မေထုန်", 4, 12, 92, 105, "left", "flex-end", 15),
+        ("ကရကဋ်", 4, 124, 112, 112, "center", "center", 17),
+        ("သိဟ်", 4, 242, 92, 108, "left", "flex-start", 15),
+        ("ကန်", 25, 246, 92, 112, "right", "flex-end", 15),
+        ("တူ", 122, 244, 116, 112, "center", "flex-start", 17),
+        ("ဗြိစ္ဆာ", 243, 246, 92, 112, "left", "flex-end", 15),
+        ("ဓနု", 264, 242, 92, 108, "right", "flex-start", 15),
+        ("မကာရ", 244, 124, 112, 112, "center", "center", 17),
+        ("ကုမ်", 264, 12, 92, 105, "right", "flex-end", 15),
+        ("မိန်", 243, 2, 92, 112, "left", "flex-start", 15),
     ]
     fo_all = "".join([
         f'{O}foreignObject x="{x}" y="{y}" width="{w}" height="{h}"{C}'
-        f'{O}div style="font-size:{fs}px; text-align:{al}; color:#222;"'
-        f'{C}{O}b style="color:#9e9e9e; font-size:10px;"{C}{zn}{O}/b{C}{BR}{BR.join(box_items[zn])}{O}/div{C}{O}/foreignObject{C}'
-        for zn, x, y, w, h, al, fs in boxes
+        f'{O}div style="height:100%; display:flex; flex-direction:column; justify-content:{va}; font-size:{fs}px; line-height:1.25; font-weight:700; text-align:{al}; color:#000;"'
+        f'{C}{O}div{C}{O}span style="color:#555555; font-size:13px; font-weight:700;"{C}{zn}{O}/span{C}{BR}{BR.join(box_items[zn])}{O}/div{C}{O}/div{C}{O}/foreignObject{C}'
+        for zn, x, y, w, h, al, va, fs in boxes
     ])
     return (
         f'{O}div style="display:flex; justify-content:center; margin:5px 0 15px 0; font-family:sans-serif;"{C}'
-        f'{O}svg width="330" height="330" viewBox="0 0 360 360" style="background:#fffdf7; border:2px solid #d4af37; border-radius:6px;"{C}'
+        f'{O}svg width="375" height="375" viewBox="0 0 360 360" style="max-width:100%; height:auto; background:#fffdf7; border:2px solid #d4af37; border-radius:6px;"{C}'
         f'{O}line x1="120" y1="0" x2="120" y2="360" stroke="#d4af37" stroke-width="2"/{C}'
         f'{O}line x1="240" y1="0" x2="240" y2="360" stroke="#d4af37" stroke-width="2"/{C}'
         f'{O}line x1="0" y1="120" x2="360" y2="120" stroke="#d4af37" stroke-width="2"/{C}'
@@ -143,10 +149,11 @@ def build_chart_svg(box_items, title="ရာသီစက်", sub="(Rasi Chart)"
         f'{O}line x1="360" y1="0" x2="240" y2="120" stroke="#4caf50" stroke-width="1.5"/{C}'
         f'{O}line x1="0" y1="360" x2="120" y2="240" stroke="#4caf50" stroke-width="1.5"/{C}'
         f'{O}line x1="360" y1="360" x2="240" y2="240" stroke="#4caf50" stroke-width="1.5"/{C}'
-        f'{O}text x="180" y="175" text-anchor="middle" font-size="16" font-weight="bold" fill="#8d6e63"{C}{title}{O}/text{C}'
-        f'{O}text x="180" y="198" text-anchor="middle" font-size="12" fill="#a1887f"{C}{sub}{O}/text{C}'
+        f'{O}text x="180" y="175" text-anchor="middle" font-size="19" font-weight="bold" fill="#8d6e63"{C}{title}{O}/text{C}'
+        f'{O}text x="180" y="200" text-anchor="middle" font-size="14" fill="#a1887f"{C}{sub}{O}/text{C}'
         + fo_all + f'{O}/svg{C}{O}/div{C}'
     )
+
 
 with st.sidebar:
     st.header("📝 ဇာတာရှင် အချက်အလက်")
@@ -231,11 +238,11 @@ if calc_btn:
     with tab1:
         c1, c2, c3 = st.columns(3)
         with c1:
-            components.html(build_chart_svg(d1_box, "ရာသီစက်", "(Rasi Chart - D1)"), height=355)
+            components.html(build_chart_svg(d1_box, "ရာသီစက်", "(Rasi Chart - D1)"), height=395)
         with c2:
-            components.html(build_chart_svg(bhava_box, "ဘာဝစက်", "(Bhava Chart)"), height=355)
+            components.html(build_chart_svg(bhava_box, "ဘာဝစက်", "(Bhava Chart)"), height=395)
         with c3:
-            components.html(build_chart_svg(d9_box, "နဝင်းစက်", "(Navamsa - D9)"), height=355)
+            components.html(build_chart_svg(d9_box, "နဝင်းစက်", "(Navamsa - D9)"), height=395)
 
         df_houses = pd.DataFrame(house_list)
         st.dataframe(df_houses, use_container_width=True, hide_index=True)
