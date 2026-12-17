@@ -167,7 +167,6 @@ with st.sidebar:
     birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
     city = st.selectbox("မွေးဖွားရာမြို့", list(CITIES.keys()), index=1)
     calc_btn = st.button("🔮 ဇာတာ တွက်ချက်မည်", use_container_width=True, type="primary")
-
 if calc_btn:
     lat, lon = CITIES[city]
     utc_dt = (datetime.combine(birth_date, birth_time) - timedelta(hours=6, minutes=30)).replace(tzinfo=timezone.utc)
