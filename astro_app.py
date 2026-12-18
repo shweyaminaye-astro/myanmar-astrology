@@ -114,6 +114,39 @@ def format_deg(deg):
     d_in_sign = deg % 30.0
     d = int(d_in_sign)
     return f"{d}° {int((d_in_sign - d) * 60):02d}'"
+DASHA_LORDS = [
+    ("ကိတ် (Ketu)", 7), ("သောကြာ (Venus)", 20), ("တနင်္ဂနွေ (Sun)", 6),
+    ("တနင်္လာ (Moon)", 10), ("အင်္ဂါ (Mars)", 7), ("ရာဟု (Rahu)", 18),
+    ("ကြာသပတေး (Jupiter)", 16), ("စနေ (Saturn)", 19), ("ဗုဒ္ဓဟူး (Mercury)", 17)
+]
+
+def calculate_vimshottari(moon_deg, birth_dt):
+    nak_len = 360.0 / 27.0
+    nak_idx = int(moon_deg // nak_len)
+    rem_deg = nak_len - (moon_deg % nak_len)
+    start_idx = nak_idx % 9
+    
+    dashas = []
+    curr_dt = birth_dt
+    for i in range(9):
+        idx = (start_idx + i) % 9
+        lord_name, years = DASHA_LORDS[idx]
+        dur_years = (rem_deg / nak_len) * years if i == 0 else float(years)
+        end_dt = curr_dt + timedelta(days=dur_years * 365.25)
+        
+        antars = []
+        a_curr = curr_dt
+        for j in range(9):
+            a_idx = (idx + j) % 9
+            a_name, a_years = DASHA_LORDS[a_idx]
+            a_dur = (dur_years * a_years) / 120.0
+            a_end = a_curr + timedelta(days=a_dur * 365.25)
+            antars.append((a_name, a_curr, a_end))
+            a_curr = a_end
+            
+        dashas.append((lord_name, curr_dt, end_dt, antars))
+        curr_dt = end_dt
+    return dashas    
 
 def build_chart_svg(box_items, title="ရာသီစက်", sub="(Rasi Chart)"):
     O, C = chr(60), chr(62)
@@ -233,7 +266,7 @@ if calc_btn:
         })
 
     st.success(f"**{name}** | မွေးရက်: {birth_date} {birth_time} | မြို့: {city} | အယနံသ: {ayanamsha:.4f}°")
-    tab1, tab2 = st.tabs(["📊 ရာသီစက်၊ ဘာဝစက်နှင့် နဝင်းစက်", "🌙 ယနေ့ တာရာနှင့် စန်းကောဇာ ဟောစာတမ်း"])
+       tab1, tab2, tab3 = st.tabs(["📊 ရာသီစက်၊ ဘာဝစက်နှင့် နဝင်းစက်", "🌙 ယနေ့ တာရာနှင့် စန်းကောဇာ", "⏳ မဟာဒသာနှင့် အန္တရဒသာ"])
 
     with tab1:
         c1, c2, c3 = st.columns(3)
@@ -263,5 +296,52 @@ if calc_btn:
             st.metric("ယနေ့ ကောဇာနက္ခတ်", NAKSHATRAS[transit_nak_idx], f"{transit_moon_deg:.2f}°")
             st.metric("စန်းကောဇာ တည်နေရာ", f"မွေးစန်းမှ {moon_house} တန့်မြောက်", find_zodiac(transit_moon_deg))
         st.info(f"**ယနေ့အတွက် ဟောကိန်း:** {MOON_TRANSIT_HOUSES[moon_house]}")
+
+    with tab3:
+        birth_dt_full = datetime.combine(birth_date, birth_time)
+        now_naive = (datetime.now(timezone.utc) + timedelta(hours=6, minutes=30)).replace(tzinfo=None)
+        dasha_data = calculate_vimshottari(natal_moon_deg, birth_dt_full)
+
+        curr_maha, curr_antar, antar_end_str = "-", "-", ""
+        for m_name, m_start, m_end, antars in dasha_data:
+            if m_start <= now_naive <= m_end:
+                curr_maha = m_name
+                for a_name, a_start, a_end in antars:
+                    if a_start <= now_naive <= a_end:
+                        curr_antar = a_name
+                        antar_end_str = f"{a_end.strftime('%Y-%m-%d')} အထိ"
+                        break
+                break
+
+        st.success(f"🌟 **လက်ရှိ ကျရောက်နေသော ဒသာ:** {curr_maha} မဟာဒသာ — {curr_antar} အန္တရဒသာ ({antar_end_str})")
+
+        maha_rows = []
+        for m_name, m_start, m_end, _ in dasha_data:
+            status = "▶️ လက်ရှိ" if m_start <= now_naive <= m_end else ""
+            maha_rows.append({
+                "အခြေအနေ": status,
+                "မဟာဒသာသခင်": m_name,
+                "စတင်ရက်": m_start.strftime("%Y-%m-%d"),
+                "ပြီးဆုံးရက်": m_end.strftime("%Y-%m-%d")
+            })
+        st.dataframe(pd.DataFrame(maha_rows), use_container_width=True, hide_index=True)
+
+        st.markdown("#### 🔍 အန္တရဒသာ အသေးစိတ် ကြည့်ရှုရန်")
+        for m_name, m_start, m_end, antars in dasha_data:
+            is_curr = (m_start <= now_naive <= m_end)
+            label = f"{'🟢 ' if is_curr else ''}{m_name} မဟာဒသာ ({m_start.strftime('%Y-%m-%d')} မှ {m_end.strftime('%Y-%m-%d')} အထိ)"
+            with st.expander(label, expanded=is_curr):
+                a_rows = []
+                for a_name, a_start, a_end in antars:
+                    a_stat = "▶️ လက်ရှိ" if a_start <= now_naive <= a_end else ""
+                    a_rows.append({
+                        "အခြေအနေ": a_stat,
+                        "အန္တရဒသာသခင်": a_name,
+                        "စတင်ရက်": a_start.strftime("%Y-%m-%d"),
+                        "ပြီးဆုံးရက်": a_end.strftime("%Y-%m-%d")
+                    })
+                st.dataframe(pd.DataFrame(a_rows), use_container_width=True, hide_index=True)
 else:
-    st.info("👉 ဘယ်ဘက်အပေါ်ထောင့်ရှိ >> ခလုတ်ကို နှိပ်၍ မွေးသက္ကရာဇ် အချက်အလက်များ ထည့်သွင်းပြီး '🔮 ဇာတာ တွက်ချက်မည်' ကို နှိပ်ပါ")
+    st.info("👉 ဘယ်ဘက်အပေါ်ထောင့်ရှိ >> ခလုတ်ကို နှိပ်၍ မွေးသက္ကရာဇ် အချက်အလက်များ ထည့်သွင်းပြီး '🔮 ဇာတာ တွက်ချက်မည်' ကို နှိပ်ပါ"
+
+
