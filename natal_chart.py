@@ -1,183 +1,132 @@
-{
- "cells": [
-  {
-   "cell_type": "code",
-   "execution_count": 2,
-   "id": "c174d6e1-c59e-499d-92a5-f66adefce176",
-   "metadata": {},
-   "outputs": [
-    {
-     "name": "stdout",
-     "output_type": "stream",
-     "text": [
-      "Overwriting natal_chart.py\n"
-     ]
-    }
-   ],
-   "source": [
-    "%%writefile natal_chart.py\n",
-    "import math\n",
-    "import streamlit as st\n",
-    "from datetime import datetime, timezone, timedelta\n",
-    "from skyfield.api import load\n",
-    "from astro_db import *\n",
-    "\n",
-    "@st.cache_resource\n",
-    "def load_skyfield_data():\n",
-    "    ts = load.timescale()\n",
-    "    planets = load('de421.bsp')\n",
-    "    return ts, planets\n",
-    "\n",
-    "def show_natal_chart():\n",
-    "    st.header(\"📜 ဇာတာခွင်နှင့် အသေးစိတ် ဟောစာတမ်း\")\n",
-    "    \n",
-    "    ts, planets = load_skyfield_data()\n",
-    "    earth = planets['earth']\n",
-    "\n",
-    "    # အသုံးပြုသူ ရွေးချယ်ရန် UI အကွက်များ\n",
-    "    col1, col2, col3 = st.columns(3)\n",
-    "    with col1:\n",
-    "        b_date = st.date_input(\"မွေးသက္ကရာဇ် ရွေးချယ်ပါ-\", value=datetime(1978, 2, 3), min_value=datetime(1920, 1, 1), max_value=datetime(2030, 12, 31))\n",
-    "    with col2:\n",
-    "        b_time = st.time_input(\"မွေးဖွားချိန် ရွေးချယ်ပါ-\", value=datetime(1978, 2, 3, 7, 15).time())\n",
-    "    with col3:\n",
-    "        city_name = st.selectbox(\"မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-\", list(myanmar_cities.keys()))\n",
-    "\n",
-    "    if st.button(\"🔮 ဇာတာတွက်ချက်မည်\", use_container_width=True):\n",
-    "        lat, lon = myanmar_cities[city_name]\n",
-    "        mmt = timezone(timedelta(hours=6, minutes=30))\n",
-    "        birth_time = datetime.combine(b_date, b_time, tzinfo=mmt)\n",
-    "\n",
-    "        # Skyfield တွက်ချက်မှု\n",
-    "        t = ts.from_datetime(birth_time.astimezone(timezone.utc))\n",
-    "        d = t.ut1 - 2451545.0\n",
-    "        ayanamsa = 23.857092 + (d / 36525.0) * 1.396971\n",
-    "\n",
-    "        # လဂ် တွက်ချက်ခြင်း\n",
-    "        gst = t.gast\n",
-    "        lst = (gst + lon / 15.0) % 24\n",
-    "        ramc = math.radians(lst * 15.0)\n",
-    "        eps = math.radians(23.4393 - 0.0000004 * d)\n",
-    "        lat_rad = math.radians(lat)\n",
-    "\n",
-    "        y_asc = -math.cos(ramc)\n",
-    "        x_asc = math.sin(ramc) * math.cos(eps) + math.tan(lat_rad) * math.sin(eps)\n",
-    "        tropical_asc = (math.degrees(math.atan2(y_asc, x_asc)) + 180) % 360\n",
-    "        lagna_deg = (tropical_asc - ayanamsa) % 360\n",
-    "        lagna_idx = int(lagna_deg // 30)\n",
-    "\n",
-    "        mm_zodiacs = (\"မိဿ\", \"ပြိဿ\", \"မေထုန်\", \"ကရကဋ်\", \"သိဟ်\", \"ကန်\", \n",
-    "                      \"တူ\", \"ဗြိစ္ဆာ\", \"ဓနု\", \"မကာရ\", \"ကုမ်\", \"မိန်\")\n",
-    "        eng_zodiacs = (\"Aries\", \"Taurus\", \"Gemini\", \"Cancer\", \"Leo\", \"Virgo\",\n",
-    "                       \"Libra\", \"Scorpio\", \"Sagittarius\", \"Capricorn\", \"Aquarius\", \"Pisces\")\n",
-    "\n",
-    "        calculated_lagna = mm_zodiacs[lagna_idx]\n",
-    "\n",
-    "        # ဂြိုဟ် ၉ လုံးနှင့် ဘာဝများ တွက်ချက်ခြင်း\n",
-    "        planet_bodies = {\n",
-    "            \"တနင်္ဂနွေ\": planets['sun'], \"တနင်္လာ\": planets['moon'], \"အင်္ဂါ\": planets['mars'],\n",
-    "            \"ဗုဒ္ဓဟူး\": planets['mercury'], \"ကြာသပတေး\": planets['jupiter barycenter'],\n",
-    "            \"သောကြာ\": planets['venus'], \"စနေ\": planets['saturn barycenter']\n",
-    "        }\n",
-    "\n",
-    "        calculated_planet_houses = {}\n",
-    "        moon_deg = 0.0\n",
-    "\n",
-    "        for name, body in planet_bodies.items():\n",
-    "            _, p_lon, _ = earth.at(t).observe(body).apparent().ecliptic_latlon()\n",
-    "            deg = (p_lon.degrees - ayanamsa) % 360\n",
-    "            if name == \"တနင်္လာ\":\n",
-    "                moon_deg = deg\n",
-    "            s_idx = int(deg // 30)\n",
-    "            calculated_planet_houses[name] = ((s_idx - lagna_idx) % 12) + 1\n",
-    "\n",
-    "        rahu_deg = ((125.04452 - 0.05295376 * d) - ayanamsa) % 360\n",
-    "        calculated_planet_houses[\"ရာဟု\"] = ((int(rahu_deg // 30) - lagna_idx) % 12) + 1\n",
-    "        ketu_deg = (rahu_deg + 180) % 360\n",
-    "        calculated_planet_houses[\"ကိတ်\"] = ((int(ketu_deg // 30) - lagna_idx) % 12) + 1\n",
-    "\n",
-    "        moon_sign_idx = int(moon_deg // 30) % 12\n",
-    "        calculated_moon_sign = eng_zodiacs[moon_sign_idx]\n",
-    "\n",
-    "        # ဟောစာတမ်း ရလဒ်များ ပြသခြင်း\n",
-    "        st.divider()\n",
-    "        st.subheader(f\"【 {calculated_lagna}လဂ် ဇာတာရှင်၏ ပင်ကိုစရိုက် ဟောစာတမ်း 】\")\n",
-    "        st.info(lagna_predictions.get(calculated_lagna, \"လဂ်အဟော အချက်အလက် မရှိသေးပါ\"))\n",
-    "\n",
-    "        st.subheader(f\"🌙 မွေးစန်း ({mm_zodiacs[moon_sign_idx]}စန်း) အဟော\")\n",
-    "        st.success(moon_nature.get(calculated_moon_sign, \"စန်းအဟော အချက်အလက် မရှိသေးပါ\"))\n",
-    "\n",
-    "        st.subheader(\"【 ဂြိုဟ် (၉) လုံး၏ တည်နေရာ အကျိုးပေးအဟော 】\")\n",
-    "        planet_house_dict = astro_data.get(\"planet_house\", {})\n",
-    "        for planet, house in calculated_planet_houses.items():\n",
-    "            key = f\"{planet}_{house}\"\n",
-    "            msg = planet_house_dict.get(key, \"အဟောစာသား ထည့်သွင်းရန် ကျန်ရှိနေပါသည်။\")\n",
-    "            st.write(f\"• **{planet} ({house} တန့်):** {msg}\")\n",
-    "\n",
-    "        # ဝိံသောတ္တရီ ဒသာ တွက်ချက်မှု\n",
-    "        dasha_lords = (\"ကိတ်\", \"သောကြာ\", \"တနင်္ဂနွေ\", \"တနင်္လာ\", \"အင်္ဂါ\", \"ရာဟု\", \"ကြာသပတေး\", \"စနေ\", \"ဗုဒ္ဓဟူး\")\n",
-    "        dasha_years = (7, 20, 6, 10, 7, 18, 16, 19, 17)\n",
-    "        nak_span = 360.0 / 27.0\n",
-    "        nak_index = int(moon_deg // nak_span)\n",
-    "        rem_fraction = (nak_span - (moon_deg % nak_span)) / nak_span\n",
-    "        start_idx = nak_index % 9\n",
-    "        elapsed_years = (datetime.now(mmt) - birth_time).total_seconds() / (365.2425 * 86400.0)\n",
-    "\n",
-    "        total_y = 0.0\n",
-    "        active_maha, active_antar = \"\", \"\"\n",
-    "        antar_end_date = birth_time\n",
-    "\n",
-    "        for i in range(9):\n",
-    "            idx = (start_idx + i) % 9\n",
-    "            m_dur = dasha_years[idx] * (rem_fraction if i == 0 else 1.0)\n",
-    "            if total_y <= elapsed_years < total_y + m_dur:\n",
-    "                active_maha = dasha_lords[idx]\n",
-    "                maha_start_y = total_y - (dasha_years[idx] * (1.0 - rem_fraction) if i == 0 else 0.0)\n",
-    "                sub_y = maha_start_y\n",
-    "                for j in range(9):\n",
-    "                    sub_idx = (idx + j) % 9\n",
-    "                    a_dur = (dasha_years[idx] * dasha_years[sub_idx]) / 120.0\n",
-    "                    if sub_y <= elapsed_years < sub_y + a_dur:\n",
-    "                        active_antar = dasha_lords[sub_idx]\n",
-    "                        antar_end_date = birth_time + timedelta(days=(sub_y + a_dur) * 365.2425)\n",
-    "                        break\n",
-    "                    sub_y += a_dur\n",
-    "                break\n",
-    "            total_y += m_dur\n",
-    "\n",
-    "        st.subheader(\"【 လက်ရှိ ကျရောက်နေသော ဒသာနှင့် အဟော 】\")\n",
-    "        st.warning(f\"🌟 **ဒသာကာလ:** {active_maha} မဟာဒသာ — {active_antar} အန္တရဒသာ ({antar_end_date.strftime('%Y-%m-%d')} အထိ)\")\n",
-    "        st.write(dasha_predictions.get(active_maha, \"ဒသာအဟော ထည့်သွင်းရန် ကျန်ရှိနေပါသည်။\"))\n"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "ef612736-25e1-431b-8256-4019428a1b8d",
-   "metadata": {},
-   "outputs": [],
-   "source": []
-  }
- ],
- "metadata": {
-  "kernelspec": {
-   "display_name": "Python 3 (ipykernel)",
-   "language": "python",
-   "name": "python3"
-  },
-  "language_info": {
-   "codemirror_mode": {
-    "name": "ipython",
-    "version": 3
-   },
-   "file_extension": ".py",
-   "mimetype": "text/x-python",
-   "name": "python",
-   "nbconvert_exporter": "python",
-   "pygments_lexer": "ipython3",
-   "version": "3.14.10"
-  }
- },
- "nbformat": 4,
- "nbformat_minor": 5
-}
+import math
+import streamlit as st
+from datetime import datetime, timezone, timedelta
+from skyfield.api import load
+from astro_db import *
+
+@st.cache_resource
+def load_skyfield_data():
+    ts = load.timescale()
+    planets = load('de421.bsp')
+    return ts, planets
+
+def show_natal_chart():
+    st.header("📜 ဇာတာခွင်နှင့် အသေးစိတ် ဟောစာတမ်း")
+    
+    ts, planets = load_skyfield_data()
+    earth = planets['earth']
+
+    # အသုံးပြုသူ ရွေးချယ်ရန် UI အကွက်များ
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        b_date = st.date_input("မွေးသက္ကရာဇ် ရွေးချယ်ပါ-", value=datetime(1978, 2, 3), min_value=datetime(1920, 1, 1), max_value=datetime(2030, 12, 31))
+    with col2:
+        b_time = st.time_input("မွေးဖွားချိန် ရွေးချယ်ပါ-", value=datetime(1978, 2, 3, 7, 15).time())
+    with col3:
+        city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()))
+
+    if st.button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True):
+        lat, lon = myanmar_cities[city_name]
+        mmt = timezone(timedelta(hours=6, minutes=30))
+        birth_time = datetime.combine(b_date, b_time, tzinfo=mmt)
+
+        # Skyfield တွက်ချက်မှု
+        t = ts.from_datetime(birth_time.astimezone(timezone.utc))
+        d = t.ut1 - 2451545.0
+        ayanamsa = 23.857092 + (d / 36525.0) * 1.396971
+
+        # လဂ် တွက်ချက်ခြင်း
+        gst = t.gast
+        lst = (gst + lon / 15.0) % 24
+        ramc = math.radians(lst * 15.0)
+        eps = math.radians(23.4393 - 0.0000004 * d)
+        lat_rad = math.radians(lat)
+
+        y_asc = -math.cos(ramc)
+        x_asc = math.sin(ramc) * math.cos(eps) + math.tan(lat_rad) * math.sin(eps)
+        tropical_asc = (math.degrees(math.atan2(y_asc, x_asc)) + 180) % 360
+        lagna_deg = (tropical_asc - ayanamsa) % 360
+        lagna_idx = int(lagna_deg // 30)
+
+        mm_zodiacs = ("မိဿ", "ပြိဿ", "မေထုန်", "ကရကဋ်", "သိဟ်", "ကန်", 
+                      "တူ", "ဗြိစ္ဆာ", "ဓနု", "မကာရ", "ကုမ်", "မိန်")
+        eng_zodiacs = ("Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+                       "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces")
+
+        calculated_lagna = mm_zodiacs[lagna_idx]
+
+        # ဂြိုဟ် ၉ လုံးနှင့် ဘာဝများ တွက်ချက်ခြင်း
+        planet_bodies = {
+            "တနင်္ဂနွေ": planets['sun'], "တနင်္လာ": planets['moon'], "အင်္ဂါ": planets['mars'],
+            "ဗုဒ္ဓဟူး": planets['mercury'], "ကြာသပတေး": planets['jupiter barycenter'],
+            "သောကြာ": planets['venus'], "စနေ": planets['saturn barycenter']
+        }
+
+        calculated_planet_houses = {}
+        moon_deg = 0.0
+
+        for name, body in planet_bodies.items():
+            _, p_lon, _ = earth.at(t).observe(body).apparent().ecliptic_latlon()
+            deg = (p_lon.degrees - ayanamsa) % 360
+            if name == "တနင်္လာ":
+                moon_deg = deg
+            s_idx = int(deg // 30)
+            calculated_planet_houses[name] = ((s_idx - lagna_idx) % 12) + 1
+
+        rahu_deg = ((125.04452 - 0.05295376 * d) - ayanamsa) % 360
+        calculated_planet_houses["ရာဟု"] = ((int(rahu_deg // 30) - lagna_idx) % 12) + 1
+        ketu_deg = (rahu_deg + 180) % 360
+        calculated_planet_houses["ကိတ်"] = ((int(ketu_deg // 30) - lagna_idx) % 12) + 1
+
+        moon_sign_idx = int(moon_deg // 30) % 12
+        calculated_moon_sign = eng_zodiacs[moon_sign_idx]
+
+        # ဟောစာတမ်း ရလဒ်များ ပြသခြင်း
+        st.divider()
+        st.subheader(f"【 {calculated_lagna}လဂ် ဇာတာရှင်၏ ပင်ကိုစရိုက် ဟောစာတမ်း 】")
+        st.info(lagna_predictions.get(calculated_lagna, "လဂ်အဟော အချက်အလက် မရှိသေးပါ"))
+
+        st.subheader(f"🌙 မွေးစန်း ({mm_zodiacs[moon_sign_idx]}စန်း) အဟော")
+        st.success(moon_nature.get(calculated_moon_sign, "စန်းအဟော အချက်အလက် မရှိသေးပါ"))
+
+        st.subheader("【 ဂြိုဟ် (၉) လုံး၏ တည်နေရာ အကျိုးပေးအဟော 】")
+        planet_house_dict = astro_data.get("planet_house", {})
+        for planet, house in calculated_planet_houses.items():
+            key = f"{planet}_{house}"
+            msg = planet_house_dict.get(key, "အဟောစာသား ထည့်သွင်းရန် ကျန်ရှိနေပါသည်။")
+            st.write(f"• **{planet} ({house} တန့်):** {msg}")
+
+        # ဝိံသောတ္တရီ ဒသာ တွက်ချက်မှု
+        dasha_lords = ("ကိတ်", "သောကြာ", "တနင်္ဂနွေ", "တနင်္လာ", "အင်္ဂါ", "ရာဟု", "ကြာသပတေး", "စနေ", "ဗုဒ္ဓဟူး")
+        dasha_years = (7, 20, 6, 10, 7, 18, 16, 19, 17)
+        nak_span = 360.0 / 27.0
+        nak_index = int(moon_deg // nak_span)
+        rem_fraction = (nak_span - (moon_deg % nak_span)) / nak_span
+        start_idx = nak_index % 9
+        elapsed_years = (datetime.now(mmt) - birth_time).total_seconds() / (365.2425 * 86400.0)
+
+        total_y = 0.0
+        active_maha, active_antar = "", ""
+        antar_end_date = birth_time
+
+        for i in range(9):
+            idx = (start_idx + i) % 9
+            m_dur = dasha_years[idx] * (rem_fraction if i == 0 else 1.0)
+            if total_y <= elapsed_years < total_y + m_dur:
+                active_maha = dasha_lords[idx]
+                maha_start_y = total_y - (dasha_years[idx] * (1.0 - rem_fraction) if i == 0 else 0.0)
+                sub_y = maha_start_y
+                for j in range(9):
+                    sub_idx = (idx + j) % 9
+                    a_dur = (dasha_years[idx] * dasha_years[sub_idx]) / 120.0
+                    if sub_y <= elapsed_years < sub_y + a_dur:
+                        active_antar = dasha_lords[sub_idx]
+                        antar_end_date = birth_time + timedelta(days=(sub_y + a_dur) * 365.2425)
+                        break
+                    sub_y += a_dur
+                break
+            total_y += m_dur
+
+        st.subheader("【 လက်ရှိ ကျရောက်နေသော ဒသာနှင့် အဟော 】")
+        st.warning(f"🌟 **ဒသာကာလ:** {active_maha} မဟာဒသာ — {active_antar} အန္တရဒသာ ({antar_end_date.strftime('%Y-%m-%d')} အထိ)")
+        st.write(dasha_predictions.get(active_maha, "ဒသာအဟော ထည့်သွင်းရန် ကျန်ရှိနေပါသည်။"))
