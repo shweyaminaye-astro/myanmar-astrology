@@ -1,192 +1,115 @@
-{
- "cells": [
-  {
-   "cell_type": "code",
-   "execution_count": 1,
-   "id": "1109adf3-b436-4376-8466-472fee646e07",
-   "metadata": {},
-   "outputs": [
-    {
-     "name": "stdout",
-     "output_type": "stream",
-     "text": [
-      "Overwriting horary_lost.py\n"
-     ]
+import math
+import streamlit as st
+from datetime import datetime, timezone, timedelta
+from skyfield.api import load
+from astro_db import myanmar_cities
+
+@st.cache_resource
+def load_horary_ephemeris():
+    ts = load.timescale()
+    planets = load('de421.bsp')
+    return ts, planets
+
+def show_horary():
+    st.header("🔍 ပစ္စည်းပျောက် / လူပျောက် ပုစ္ဆာနက္ခတ်")
+    ts, planets = load_horary_ephemeris()
+    earth = planets['earth']
+
+    mmt = timezone(timedelta(hours=6, minutes=30))
+    now_mmt = datetime.now(mmt)
+
+    question_types = {
+        "ပစ္စည်းပျောက် (ဆွဲကြိုး၊ ဖုန်း၊ ငွေကြေး)": 2,
+        "ညီ/ညီမ အငယ် (သို့) အစ်ကို/အစ်မ အကြီး၏ သားသမီး (တူ/တူမ)": 3,
+        "သား / သမီး (သို့) စာသင်တပည့်": 5,
+        "အလုပ်တပည့် / လက်အောက်ငယ်သား / အိမ်မွေးတိရစ္ဆာန်": 6,
+        "ဇနီး / ခင်ပွန်း (သို့) ညီ/ညီမ အငယ်၏ သားသမီး (တူ/တူမ)": 7,
+        "မိတ်ဆွေ / သူငယ်ချင်း / အစ်ကို/အစ်မ အကြီး": 11
     }
-   ],
-   "source": [
-    "%%writefile horary_lost.py\n",
-    "import math\n",
-    "import streamlit as st\n",
-    "from datetime import datetime, timezone, timedelta\n",
-    "from skyfield.api import load\n",
-    "from astro_db import myanmar_cities\n",
-    "\n",
-    "@st.cache_resource\n",
-    "def load_ephemeris():\n",
-    "    ts = load.timescale()\n",
-    "    planets = load('de421.bsp')\n",
-    "    return ts, planets\n",
-    "\n",
-    "def show_horary():\n",
-    "    st.header(\"🔍 ပစ္စည်းပျောက် / လူပျောက် ပုစ္ဆာနက္ခတ်\")\n",
-    "    ts, planets = load_ephemeris()\n",
-    "    earth = planets['earth']\n",
-    "\n",
-    "    mmt = timezone(timedelta(hours=6, minutes=30))\n",
-    "    now_mmt = datetime.now(mmt)\n",
-    "\n",
-    "    col1, col2, col3 = st.columns(3)\n",
-    "    with col1:\n",
-    "        q_type = st.selectbox(\"မေးမြန်းလိုသည့် အမျိုးအစား-\", (\n",
-    "            \"ပစ္စည်းပျောက် / ရွှေငွေလက်ဝတ်ရတနာ (၂ တန့်)\",\n",
-    "            \"သား / သမီး / စာသင်တပည့် (၅ တန့်)\",\n",
-    "            \"တူ / တူမ - ညီ/ညီမ အငယ်၏ သားသမီး (၇ တန့်)\",\n",
-    "            \"တူ / တူမ - အစ်ကို/အစ်မ အကြီး၏ သားသမီး (၃ တန့်)\",\n",
-    "            \"အလုပ်တပည့် / လက်အောက်ငယ်သား (၆ တန့်)\",\n",
-    "            \"ဇနီး / ခင်ပွန်း / ချစ်သူ (၇ တန့်)\",\n",
-    "            \"မိတ်ဆွေ / သူငယ်ချင်း (၁၁ တန့်)\"\n",
-    "        ))\n",
-    "    with col2:\n",
-    "        q_date = st.date_input(\"မေးမြန်းသည့် နေ့ရက်-\", value=now_mmt.date())\n",
-    "        q_time = st.time_input(\"မေးမြန်းသည့် အချိန်-\", value=now_mmt.time())\n",
-    "    with col3:\n",
-    "        city_name = st.selectbox(\"မေးမြန်းသူ တည်ရှိရာမြို့-\", list(myanmar_cities.keys()))\n",
-    "\n",
-    "    house_map = {\n",
-    "        \"ပစ္စည်းပျောက် / ရွှေငွေလက်ဝတ်ရတနာ (၂ တန့်)\": 2,\n",
-    "        \"သား / သမီး / စာသင်တပည့် (၅ တန့်)\": 5,\n",
-    "        \"တူ / တူမ - ညီ/ညီမ အငယ်၏ သားသမီး (၇ တန့်)\": 7,\n",
-    "        \"တူ / တူမ - အစ်ကို/အစ်မ အကြီး၏ သားသမီး (၃ တန့်)\": 3,\n",
-    "        \"အလုပ်တပည့် / လက်အောက်ငယ်သား (၆ တန့်)\": 6,\n",
-    "        \"ဇနီး / ခင်ပွန်း / ချစ်သူ (၇ တန့်)\": 7,\n",
-    "        \"မိတ်ဆွေ / သူငယ်ချင်း (၁၁ တန့်)\": 11\n",
-    "    }\n",
-    "\n",
-    "    if st.button(\"🔮 ပုစ္ဆာနက္ခတ် တွက်ချက်မည်\", use_container_width=True):\n",
-    "        target_house = house_map[q_type]\n",
-    "        lat, lon = myanmar_cities[city_name]\n",
-    "        query_time = datetime.combine(q_date, q_time, tzinfo=mmt)\n",
-    "\n",
-    "        t = ts.from_datetime(query_time.astimezone(timezone.utc))\n",
-    "        t_next = ts.ut1_jd(t.ut1 + 1.0)\n",
-    "        d = t.ut1 - 2451545.0\n",
-    "        ayanamsa = 23.857092 + (d / 36525.0) * 1.396971\n",
-    "\n",
-    "        planet_objects = {\n",
-    "            \"တနင်္ဂနွေ\": planets['sun'], \"တနင်္လာ\": planets['moon'], \"အင်္ဂါ\": planets['mars'],\n",
-    "            \"ဗုဒ္ဓဟူး\": planets['mercury'], \"ကြာသပတေး\": planets['jupiter barycenter'],\n",
-    "            \"သောကြာ\": planets['venus'], \"စနေ\": planets['saturn barycenter']\n",
-    "        }\n",
-    "\n",
-    "        sidereal_pos, daily_speed = {}, {}\n",
-    "        for name, body in planet_objects.items():\n",
-    "            _, p_lon, _ = earth.at(t).observe(body).apparent().ecliptic_latlon()\n",
-    "            _, p_lon_next, _ = earth.at(t_next).observe(body).apparent().ecliptic_latlon()\n",
-    "            deg_now = (p_lon.degrees - ayanamsa) % 360\n",
-    "            deg_next = (p_lon_next.degrees - ayanamsa) % 360\n",
-    "            sidereal_pos[name] = deg_now\n",
-    "            daily_speed[name] = (deg_next - deg_now + 180) % 360 - 180\n",
-    "\n",
-    "        gst = t.gast\n",
-    "        lst = (gst + lon / 15.0) % 24\n",
-    "        ramc = math.radians(lst * 15.0)\n",
-    "        eps = math.radians(23.4393 - 0.0000004 * d)\n",
-    "        lat_rad = math.radians(lat)\n",
-    "\n",
-    "        y_asc = -math.cos(ramc)\n",
-    "        x_asc = math.sin(ramc) * math.cos(eps) + math.tan(lat_rad) * math.sin(eps)\n",
-    "        lagna_deg = ((math.degrees(math.atan2(y_asc, x_asc)) + 180) % 360 - ayanamsa) % 360\n",
-    "        lagna_sign = int(lagna_deg // 30)\n",
-    "\n",
-    "        zodiacs = (\"မိဿ\", \"ပြိဿ\", \"မေထုန်\", \"ကရကဋ်\", \"သိဟ်\", \"ကန်\", \n",
-    "                   \"တူ\", \"ဗြိစ္ဆာ\", \"ဓနု\", \"မကာရ\", \"ကုမ်\", \"မိန်\")\n",
-    "        sign_lords = (\"အင်္ဂါ\", \"သောကြာ\", \"ဗုဒ္ဓဟူး\", \"တနင်္လာ\", \"တနင်္ဂနွေ\", \"ဗုဒ္ဓဟူး\",\n",
-    "                      \"သောကြာ\", \"အင်္ဂါ\", \"ကြာသပတေး\", \"စနေ\", \"စနေ\", \"ကြာသပတေး\")\n",
-    "\n",
-    "        target_sign = (lagna_sign + target_house - 1) % 12\n",
-    "        lagna_lord = sign_lords[lagna_sign]\n",
-    "        target_lord = sign_lords[target_sign]\n",
-    "\n",
-    "        l_deg = sidereal_pos[lagna_lord]\n",
-    "        t_deg = sidereal_pos[target_lord]\n",
-    "        t_sign = int(t_deg // 30)\n",
-    "        t_current_house = ((t_sign - lagna_sign) % 12) + 1\n",
-    "\n",
-    "        house_directions = {\n",
-    "            1: \"အရှေ့အရပ် (အနီးအနား / အိမ်ရှေ့)\", 2: \"အရှေ့မြောက်အရပ်\", 3: \"မြောက်-အရှေ့မြောက်အရပ်\",\n",
-    "            4: \"မြောက်အရပ် (အိမ်တွင်း / မိခင်ဘက်ဆွေမျိုးအိမ်)\", 5: \"အနောက်မြောက်အရပ်\", 6: \"အနောက်-အနောက်မြောက်အရပ်\",\n",
-    "            7: \"အနောက်အရပ် (ခရီးဝေး / မြို့ပြင်)\", 8: \"အနောက်တောင်အရပ်\", 9: \"တောင်-အနောက်တောင်အရပ်\",\n",
-    "            10: \"တောင်အရပ် (အလုပ်နေရာ / လူစည်ကားရာနေရာ)\", 11: \"အရှေ့တောင်အရပ်\", 12: \"အရှေ့-အရှေ့တောင်အရပ်\"\n",
-    "        }\n",
-    "\n",
-    "        location_clues = {\n",
-    "            0: \"မီးဖိုချောင်၊ ဘုရားစင် သို့မဟုတ် အလင်းရောင်ရှိရာ အမြင့်နေရာ\",\n",
-    "            1: \"ဗီရိုအောက်ခြေ၊ ကြမ်းပြင်ပေါ် သို့မဟုတ် အဝတ်အစားပုံအောက်\",\n",
-    "            2: \"စားပွဲပေါ်၊ စာအုပ်စင် သို့မဟုတ် ပြတင်းပေါက်အနီး\",\n",
-    "            3: \"ရေချိုးခန်း၊ ရေစိုသောနေရာ သို့မဟုတ် အဝတ်လျှော်စက်အနီး\",\n",
-    "            4: \"ဧည့်ခန်း၊ ဘုရားခန်း သို့မဟုတ် မြင့်သောစင်ပေါ်\",\n",
-    "            5: \"သေတ္တာ၊ အံဆွဲ သို့မဟုတ် အသုံးအဆောင်ပစ္စည်းများကြား\",\n",
-    "            6: \"အဝတ်လဲခန်း၊ မှန်တင်ခုံ သို့မဟုတ် အပေါ်ထပ်\",\n",
-    "            7: \"ချောင်ကျသောနေရာ၊ အမှောင်ထဲ သို့မဟုတ် ရေဆင်းမြောင်းအနီး\",\n",
-    "            8: \"ဘုရားစင်၊ အိမ်ဦးခန်း သို့မဟုတ် ခရီးဆောင်အိတ်ထဲ\",\n",
-    "            9: \"ဖိနပ်စင်အနီး၊ ကြမ်းပြင် သို့မဟုတ် မှောင်သောထောင့်\",\n",
-    "            10: \"လေဝင်လေထွက်ကောင်းသောနေရာ၊ စင်မြင့်ပေါ် သို့မဟုတ် အိတ်ထဲ\",\n",
-    "            11: \"အိပ်ရာခင်း/ခေါင်းအုံးအောက် သို့မဟုတ် ရေချိုးခန်းအနီး\"\n",
-    "        }\n",
-    "\n",
-    "        st.divider()\n",
-    "        st.subheader(\"【 ပုစ္ဆာနက္ခတ် တွက်ချက်မှု ရလဒ် 】\")\n",
-    "        st.write(f\"• **မေးမြန်းချိန် လဂ်:** {zodiacs[lagna_sign]} လဂ် (လဂ်သခင် - {lagna_lord})\")\n",
-    "        st.write(f\"• **ကိုယ်စားပြုဂြိုဟ် ({target_lord}) တည်နေရာ:** {zodiacs[t_sign]} ရာသီ ({t_current_house} တန့်ဘာဝ)\")\n",
-    "\n",
-    "        if t_current_house in (1, 2, 4, 5, 7, 9, 10, 11):\n",
-    "            st.success(\"▶ **အခြေအနေ:** ဘေးကင်းလုံခြုံစွာ ရှိနေပါသည်။ ခိုးယူခံရခြင်း မဟုတ်ဘဲ ပြန်လည်တွေ့ရှိရန် အလားအလာ အလွန်ကောင်းပါသည်။\")\n",
-    "        else:\n",
-    "            st.warning(\"▶ **အခြေအနေ:** ဖုံးကွယ်နေခြင်း သို့မဟုတ် ရှာဖွေရ ခက်ခဲနေခြင်း ဖြစ်နိုင်သဖြင့် အမြန်ဆုံး ရှာဖွေသင့်ပါသည်။\")\n",
-    "\n",
-    "        st.info(f\"🧭 **ရှာဖွေရမည့် အရပ်မျက်နှာ:** {house_directions[t_current_house]}\\n\\n📍 **နေရာသဲလွန်စ (ပစ္စည်းဖြစ်ပါက):** {location_clues[t_sign]}\")\n",
-    "\n",
-    "        # Timing တွက်ချက်မှု\n",
-    "        deg_diff = abs((l_deg - t_deg + 180) % 360 - 180)\n",
-    "        time_val = max(1, round(deg_diff))\n",
-    "        if t_sign in (0, 3, 6, 9):\n",
-    "            unit = \"နာရီ သို့မဟုတ် ရက်\"\n",
-    "        elif t_sign in (2, 5, 8, 11):\n",
-    "            unit = \"ရက် သို့မဟုတ် အပတ်\"\n",
-    "        else:\n",
-    "            unit = \"အပတ် သို့မဟုတ် လ\"\n",
-    "        st.write(f\"⏳ **ခန့်မှန်း ပြန်တွေ့နိုင်ချိန်:** ဂြိုဟ်နှစ်လုံး ကွာဟချက် {deg_diff:.1f}° ရှိသဖြင့် **{time_val} {unit}** အတွင်း သတင်းရ/ပြန်တွေ့နိုင်ပါသည်။\")\n"
-   ]
-  },
-  {
-   "cell_type": "code",
-   "execution_count": null,
-   "id": "7faf8a4c-bebb-458c-941b-32e9978af329",
-   "metadata": {},
-   "outputs": [],
-   "source": []
-  }
- ],
- "metadata": {
-  "kernelspec": {
-   "display_name": "Python 3 (ipykernel)",
-   "language": "python",
-   "name": "python3"
-  },
-  "language_info": {
-   "codemirror_mode": {
-    "name": "ipython",
-    "version": 3
-   },
-   "file_extension": ".py",
-   "mimetype": "text/x-python",
-   "name": "python",
-   "nbconvert_exporter": "python",
-   "pygments_lexer": "ipython3",
-   "version": "3.14.10"
-  }
- },
- "nbformat": 4,
- "nbformat_minor": 5
-}
+
+    q_choice = st.selectbox("မေးမြန်းလိုသော အမျိုးအစား ရွေးချယ်ပါ-", list(question_types.keys()))
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        q_date = st.date_input("မေးမြန်းသည့် နေ့ရက်-", value=now_mmt.date())
+    with col2:
+        q_time = st.time_input("မေးမြန်းသည့် အချိန်-", value=now_mmt.time())
+    with col3:
+        city_name = st.selectbox("မေးမြန်းသူ ရှိနေသည့် မြို့-", list(myanmar_cities.keys()))
+
+    if st.button("🧭 ပုစ္ဆာနက္ခတ် တွက်ချက်မည်", use_container_width=True):
+        target_house = question_types[q_choice]
+        lat, lon = myanmar_cities[city_name]
+        query_time = datetime.combine(q_date, q_time, tzinfo=mmt)
+
+        t = ts.from_datetime(query_time.astimezone(timezone.utc))
+        d = t.ut1 - 2451545.0
+        ayanamsa = 23.857092 + (d / 36525.0) * 1.396971
+
+        planet_objects = {
+            "တနင်္ဂနွေ": planets['sun'], "တနင်္လာ": planets['moon'], "အင်္ဂါ": planets['mars'],
+            "ဗုဒ္ဓဟူး": planets['mercury'], "ကြာသပတေး": planets['jupiter barycenter'],
+            "သောကြာ": planets['venus'], "စနေ": planets['saturn barycenter']
+        }
+
+        sidereal_pos, daily_speed = {}, {}
+        t_next = ts.ut1_jd(t.ut1 + 1.0)
+
+        for name, body in planet_objects.items():
+            _, p_lon, _ = earth.at(t).observe(body).apparent().ecliptic_latlon()
+            _, p_lon_next, _ = earth.at(t_next).observe(body).apparent().ecliptic_latlon()
+            deg_now = (p_lon.degrees - ayanamsa) % 360
+            deg_next = (p_lon_next.degrees - ayanamsa) % 360
+            sidereal_pos[name] = deg_now
+            daily_speed[name] = (deg_next - deg_now + 180) % 360 - 180
+
+        gst = t.gast
+        lst = (gst + lon / 15.0) % 24
+        ramc = math.radians(lst * 15.0)
+        eps = math.radians(23.4393 - 0.0000004 * d)
+        lat_rad = math.radians(lat)
+        tropical_asc = (math.degrees(math.atan2(-math.cos(ramc), math.sin(ramc) * math.cos(eps) + math.tan(lat_rad) * math.sin(eps))) + 180) % 360
+        lagna_deg = (tropical_asc - ayanamsa) % 360
+        lagna_sign = int(lagna_deg // 30)
+
+        zodiacs = ("မိဿ", "ပြိဿ", "မေထုန်", "ကရကဋ်", "သိဟ်", "ကန်", "တူ", "ဗြိစ္ဆာ", "ဓနု", "မကာရ", "ကုမ်", "မိန်")
+        sign_lords = ("အင်္ဂါ", "သောကြာ", "ဗုဒ္ဓဟူး", "တနင်္လာ", "တနင်္ဂနွေ", "ဗုဒ္ဓဟူး", "သောကြာ", "အင်္ဂါ", "ကြာသပတေး", "စနေ", "စနေ", "ကြာသပတေး")
+
+        target_sign = (lagna_sign + target_house - 1) % 12
+        lagna_lord = sign_lords[lagna_sign]
+        target_lord = sign_lords[target_sign]
+
+        l_deg = sidereal_pos[lagna_lord]
+        t_deg = sidereal_pos[target_lord]
+        t_sign = int(t_deg // 30)
+        t_current_house = ((t_sign - lagna_sign) % 12) + 1
+
+        house_directions = {
+            1: "အရှေ့အရပ် (အနီးအနား / အိမ်ရှေ့)", 2: "အရှေ့မြောက်အရပ်", 3: "မြောက်-အရှေ့မြောက်အရပ်",
+            4: "မြောက်အရပ် (အိမ်တွင်း / မိခင်ဘက်ဆွေမျိုးအိမ်)", 5: "အနောက်မြောက်အရပ်", 6: "အနောက်-အနောက်မြောက်အရပ်",
+            7: "အနောက်အရပ် (ခရီးဝေး / မြို့ပြင်)", 8: "အနောက်တောင်အရပ်", 9: "တောင်-အနောက်တောင်အရပ်",
+            10: "တောင်အရပ် (အလုပ်နေရာ / လူစည်ကားရာနေရာ)", 11: "အရှေ့တောင်အရပ်", 12: "အရှေ့-အရှေ့တောင်အရပ်"
+        }
+
+        st.divider()
+        st.subheader("【 ပုစ္ဆာနက္ခတ် တွက်ချက်မှု ရလဒ် 】")
+        st.write(f"• **မေးမြန်းချိန် လဂ်:** {zodiacs[lagna_sign]} လဂ် (လဂ်သခင် - {lagna_lord})")
+        st.write(f"• **ကိုယ်စားပြုဂြိုဟ် ({target_lord}):** {zodiacs[t_sign]} ရာသီ ({t_current_house} တန့်ဘာဝ)")
+        st.info(f"🧭 **ရှာဖွေရမည့် အရပ်မျက်နှာ:** {house_directions[t_current_house]}")
+
+        # ဘေးကင်းမှုနှင့် ပြန်တွေ့နိုင်ခြေ
+        if t_current_house in (1, 2, 4, 5, 7, 9, 10, 11):
+            st.success("✅ **အခြေအနေ:** ဘေးကင်းလုံခြုံစွာ ရှိနေပြီး ပြန်လည်တွေ့ရှိရန် အလားအလာ အလွန်ကောင်းပါသည်။")
+        else:
+            st.warning("⚠️ **အခြေအနေ:** ဖုံးကွယ်နေခြင်း သို့မဟုတ် အခက်အခဲ/အဆက်အသွယ်ပြတ်တောက်မှု ရှိနေနိုင်သဖြင့် အမြန်ရှာဖွေသင့်ပါသည်။")
+
+        # Timing တွက်ချက်ခြင်း
+        deg_diff = abs((l_deg - t_deg + 180) % 360 - 180)
+        future_diff = abs(((l_deg + daily_speed[lagna_lord] * 0.1) - (t_deg + daily_speed[target_lord] * 0.1) + 180) % 360 - 180)
+        time_val = max(1, round(deg_diff))
+        unit = "နာရီ သို့မဟုတ် ရက်" if t_sign in (0, 3, 6, 9) else ("အပတ် သို့မဟုတ် လ" if t_sign in (1, 4, 7, 10) else "ရက် သို့မဟုတ် အပတ်")
+
+        if lagna_lord == target_lord or future_diff < deg_diff:
+            st.write(f"⏳ **ခန့်မှန်းကြာချိန်:** ဂြိုဟ်နှစ်လုံး နီးကပ်လာနေသဖြင့် **{time_val} {unit}** အတွင်း ပြန်တွေ့နိုင်ပါသည်။")
+        else:
+            st.write(f"⏳ **ခန့်မှန်းကြာချိန်:** ဂြိုဟ်နှစ်လုံး ဝေးကွာနေဆဲ ({deg_diff:.1f}°) ဖြစ်သဖြင့် အချိန်အနည်းငယ် စောင့်ဆိုင်းရှာဖွေရပါမည်။")
