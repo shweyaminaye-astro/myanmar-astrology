@@ -29,7 +29,7 @@ def show_natal_chart():
     with col_d:
         b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key=f"natal_d_{uid}")
     try:
-        birth_time = datetime.combine(birth_date, b_time, tzinfo=mmt)
+        birth_time = datetime.combine(date(b_year, b_month, b_day), b_time, tzinfo=mmt)
     except ValueError:
         st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
         st.stop()
