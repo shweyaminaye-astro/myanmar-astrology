@@ -21,7 +21,7 @@ def show_natal_chart():
     st.write("မွေးသက္ကရာဇ်")
     col_y, col_m, col_d = st.columns(3)
    # natal_chart.py ထဲတွင် အောက်ပါအတိုင်း key="..." ထည့်ပေးပါ
-  # natal_chart.py ထဲတွင် အောက်ပါအတိုင်း key="..." ထည့်ပေးပါ
+ 
     with col_y:
         b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26, key="natal_y")
     with col_m:
