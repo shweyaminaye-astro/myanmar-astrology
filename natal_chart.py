@@ -38,9 +38,7 @@ def show_natal_chart():
     with col3:
         city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()), key="natal_city")
 
-    if st.button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True, key="natal_btn"):
-
-    if st.button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True):
+     if st.button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True, key="natal_btn"):
         lat, lon = myanmar_cities[city_name]
         mmt = timezone(timedelta(hours=6, minutes=30))
         birth_time = datetime.combine(b_date, b_time, tzinfo=mmt)
