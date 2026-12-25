@@ -29,7 +29,6 @@ def show_natal_chart():
         b_month = st.selectbox("လ", list(range(1, 13)), index=0, key=f"natal_m_{uid}")
     with col_d:
         b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key=f"natal_d_{uid}")
-
     try:
         birth_date = date(b_year, b_month, b_day)
     except ValueError:
