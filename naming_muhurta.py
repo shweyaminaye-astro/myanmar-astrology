@@ -42,11 +42,20 @@ def get_moon_deg(dt):
 def show_naming():
     st.header("👶 နက္ခတ်အမည်ပေး စနစ်")
     mmt = timezone(timedelta(hours=6, minutes=30))
-    col1, col2 = st.columns(2)
-    with col1:
-        b_date = st.date_input("ကလေးမွေးသက္ကရာဇ်-", value=datetime(2007, 3, 11))
-    with col2:
-        b_time = st.time_input("ကလေးမွေးချိန်-", value=datetime(2007, 3, 11, 14, 3).time())
+    st.write("မွေးသက္ကရာဇ်")
+    col_y, col_m, col_d = st.columns(3)
+    with col_y:
+        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26)
+    with col_m:
+        b_month = st.selectbox("လ", list(range(1, 13)), index=0)
+    with col_d:
+        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0)
+    try:
+        birth_date = date(b_year, b_month, b_day)
+    except ValueError:
+        st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
+        st.stop()
+    birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
 
     if st.button("✨ နက္ခတ်အမည်အက္ခရာ ရှာဖွေမည်", use_container_width=True):
         dt = datetime.combine(b_date, b_time, tzinfo=mmt)
