@@ -28,20 +28,22 @@ def show_natal_chart():
         b_month = st.selectbox("လ", list(range(1, 13)), index=0, key=f"natal_m_{uid}")
     with col_d:
         b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key=f"natal_d_{uid}")
+       # ၁။ အရင်ဆုံး ရက်စွဲ၊ အချိန် နှင့် မြို့ကို ရွေးချယ်ခိုင်းပါ
     try:
-        birth_time = datetime.combine(date(b_year, b_month, b_day), b_time, tzinfo=mmt)
+        birth_date = date(b_year, b_month, b_day)
     except ValueError:
         st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
         st.stop()
 
-    # except အပြင်ဘက် (Space 4 ချက်) တွင် ရှိရပါမည်
     b_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0), key="natal_time")
     city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()), key="natal_city")
 
+    # ၂။ ပြီးမှ birth_date နှင့် b_time ကို ပေါင်းစပ်ပါ
     if st.button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True, key="natal_btn"):
         lat, lon = myanmar_cities[city_name]
         mmt = timezone(timedelta(hours=6, minutes=30))
         birth_time = datetime.combine(birth_date, b_time, tzinfo=mmt)
+
 
         # Skyfield တွက်ချက်မှု (ဤအောက်မှ စာကြောင်းများ အားလုံး Space 8 ချက် ရှိနေရပါမည်)
         t = ts.from_datetime(birth_time.astimezone(timezone.utc))
