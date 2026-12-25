@@ -20,12 +20,15 @@ def show_natal_chart():
     col1, col2, col3 = st.columns(3)
     st.write("မွေးသက္ကရာဇ်")
     col_y, col_m, col_d = st.columns(3)
+   # natal_chart.py ထဲတွင် အောက်ပါအတိုင်း key="..." ထည့်ပေးပါ
+  # natal_chart.py ထဲတွင် အောက်ပါအတိုင်း key="..." ထည့်ပေးပါ
     with col_y:
-        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26)
+        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26, key="natal_y")
     with col_m:
-        b_month = st.selectbox("လ", list(range(1, 13)), index=0)
+        b_month = st.selectbox("လ", list(range(1, 13)), index=0, key="natal_m")
     with col_d:
-        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0)
+        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key="natal_d")
+
     try:
         birth_date = date(b_year, b_month, b_day)
     except ValueError:
