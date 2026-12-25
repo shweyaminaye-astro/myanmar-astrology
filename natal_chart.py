@@ -18,10 +18,20 @@ def show_natal_chart():
 
     # အသုံးပြုသူ ရွေးချယ်ရန် UI အကွက်များ
     col1, col2, col3 = st.columns(3)
-    with col1:
-        b_date = st.date_input("မွေးသက္ကရာဇ် ရွေးချယ်ပါ-", value=datetime(1978, 2, 3), min_value=datetime(1920, 1, 1), max_value=datetime(2030, 12, 31))
-    with col2:
-        b_time = st.time_input("မွေးဖွားချိန် ရွေးချယ်ပါ-", value=datetime(1978, 2, 3, 7, 15).time())
+    st.write("မွေးသက္ကရာဇ်")
+    col_y, col_m, col_d = st.columns(3)
+    with col_y:
+        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26)
+    with col_m:
+        b_month = st.selectbox("လ", list(range(1, 13)), index=0)
+    with col_d:
+        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0)
+    try:
+        birth_date = date(b_year, b_month, b_day)
+    except ValueError:
+        st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
+        st.stop()
+    birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
     with col3:
         city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()))
 
