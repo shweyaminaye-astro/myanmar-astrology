@@ -1,5 +1,6 @@
 import math
 import streamlit as st
+import uuid
 from datetime import datetime, timezone, timedelta
 from skyfield.api import load
 from astro_db import *
@@ -21,12 +22,13 @@ def show_natal_chart():
     st.write("မွေးသက္ကရာဇ်")
     col_y, col_m, col_d = st.columns(3)
   
+    uid = str(uuid.uuid4())[:8]
     with col_y:
-        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26, key="natal_y")
+        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26, key=f"natal_y_{uid}")
     with col_m:
-        b_month = st.selectbox("လ", list(range(1, 13)), index=0, key="natal_m")
+        b_month = st.selectbox("လ", list(range(1, 13)), index=0, key=f"natal_m_{uid}")
     with col_d:
-        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key="natal_d")
+        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key=f"natal_d_{uid}")
 
     try:
         birth_date = date(b_year, b_month, b_day)
