@@ -60,7 +60,7 @@ def show_naming():
     birth_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
 
     if st.button("✨ နက္ခတ်အမည်အက္ခရာ ရှာဖွေမည်", use_container_width=True):
-        dt = datetime.combine(b_date, b_time, tzinfo=mmt)
+        dt = datetime.combine(date(b_year, b_month, b_day), b_time, tzinfo=mmt)
         m_deg = get_moon_deg(dt)
         nak_span = 360.0 / 27.0
         nak_idx = int(m_deg // nak_span)
