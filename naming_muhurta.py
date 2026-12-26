@@ -46,11 +46,13 @@ def show_naming():
     col_y, col_m, col_d = st.columns(3)
     
     with col_y:
-        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26, key="natal_y")
+        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26, key="naming_y")
     with col_m:
-        b_month = st.selectbox("လ", list(range(1, 13)), index=0, key="natal_m")
+        b_month = st.selectbox("လ", list(range(1, 13)), index=0, key="naming_m")
     with col_d:
-        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key="natal_d")
+        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key="naming_d")
+    
+    b_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0), key="naming_time")
 
     try:
         birth_date = date(b_year, b_month, b_day)
