@@ -1,6 +1,5 @@
 import math
 import streamlit as st
-import uuid
 from datetime import datetime, date, time, timezone, timedelta
 from skyfield.api import load
 from astro_db import *
@@ -17,44 +16,36 @@ def show_natal_chart():
     ts, planets = load_skyfield_data()
     earth = planets['earth']
 
-    # အသုံးပြုသူ ရွေးချယ်ရန် UI အကွက်များ
-    col1, col2, col3 = st.columns(3)
     with st.form("natal_chart_form"):
         st.write("မွေးသက္ကရာဇ်")
         col_y, col_m, col_d = st.columns(3)
         with col_y:
-            b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26)
+            b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=48)
         with col_m:
-            b_month = st.selectbox("လ", list(range(1, 13)), index=0)
+            b_month = st.selectbox("လ", list(range(1, 13)), index=1)
         with col_d:
-            b_day = st.selectbox("ရက်", list(range(1, 32)), index=0)
+            b_day = st.selectbox("ရက်", list(range(1, 32)), index=2)
 
-        b_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
-        city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()))
-        
-        # Form ထဲတွင် st.button အစား st.form_submit_button ကို သုံးရပါမည်
+        col_t, col_c = st.columns(2)
+        with col_t:
+            b_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(7, 15))
+        with col_c:
+            city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()))
+
         submitted = st.form_submit_button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True)
 
     if submitted:
-        # (ဒီအောက်တွင် ယခင် if st.button(...) အောက်က တွက်ချက်မှုကုဒ်များ အားလုံး ဆက်ထည့်ပါ)
+        try:
+            birth_date = date(b_year, b_month, b_day)
+        except ValueError:
+            st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
+            st.stop()
 
-    try:
-        birth_date = date(b_year, b_month, b_day)
-    except ValueError:
-        st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
-        st.stop()
-
-    b_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0), key="natal_time")
-    city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()), key="natal_city")
-
-    # ၂။ ပြီးမှ birth_date နှင့် b_time ကို ပေါင်းစပ်ပါ
-    if st.button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True, key="natal_btn"):
         lat, lon = myanmar_cities[city_name]
         mmt = timezone(timedelta(hours=6, minutes=30))
         birth_time = datetime.combine(birth_date, b_time, tzinfo=mmt)
 
-
-        # Skyfield တွက်ချက်မှု (ဤအောက်မှ စာကြောင်းများ အားလုံး Space 8 ချက် ရှိနေရပါမည်)
+        # Skyfield တွက်ချက်မှု
         t = ts.from_datetime(birth_time.astimezone(timezone.utc))
         d = t.ut1 - 2451545.0
         ayanamsa = 23.857092 + (d / 36525.0) * 1.396971
