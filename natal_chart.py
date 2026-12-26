@@ -19,16 +19,25 @@ def show_natal_chart():
 
     # အသုံးပြုသူ ရွေးချယ်ရန် UI အကွက်များ
     col1, col2, col3 = st.columns(3)
-    st.write("မွေးသက္ကရာဇ်")
-    col_y, col_m, col_d = st.columns(3)
-    uid = str(uuid.uuid4())[:8]
-    with col_y:
-        b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26, key=f"natal_y_{uid}")
-    with col_m:
-        b_month = st.selectbox("လ", list(range(1, 13)), index=0, key=f"natal_m_{uid}")
-    with col_d:
-        b_day = st.selectbox("ရက်", list(range(1, 32)), index=0, key=f"natal_d_{uid}")
-       # ၁။ အရင်ဆုံး ရက်စွဲ၊ အချိန် နှင့် မြို့ကို ရွေးချယ်ခိုင်းပါ
+    with st.form("natal_chart_form"):
+        st.write("မွေးသက္ကရာဇ်")
+        col_y, col_m, col_d = st.columns(3)
+        with col_y:
+            b_year = st.selectbox("ခုနှစ်", list(range(2026, 1899, -1)), index=26)
+        with col_m:
+            b_month = st.selectbox("လ", list(range(1, 13)), index=0)
+        with col_d:
+            b_day = st.selectbox("ရက်", list(range(1, 32)), index=0)
+
+        b_time = st.time_input("မွေးဖွားချိန် (MMT)", value=time(6, 0))
+        city_name = st.selectbox("မွေးဖွားရာ မြို့အမည် ရွေးချယ်ပါ-", list(myanmar_cities.keys()))
+        
+        # Form ထဲတွင် st.button အစား st.form_submit_button ကို သုံးရပါမည်
+        submitted = st.form_submit_button("🔮 ဇာတာတွက်ချက်မည်", use_container_width=True)
+
+    if submitted:
+        # (ဒီအောက်တွင် ယခင် if st.button(...) အောက်က တွက်ချက်မှုကုဒ်များ အားလုံး ဆက်ထည့်ပါ)
+
     try:
         birth_date = date(b_year, b_month, b_day)
     except ValueError:
