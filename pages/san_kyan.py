@@ -136,15 +136,13 @@ st.header("🔱 ဆန်းကျမ်းဗေဒင် စနစ် (မဟ�
 
 col1, col2, col3 = st.columns(3)
 with col1:
-selected_day = st.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5, key="sk_day")
-birth_my_year = st.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1, key="sk_byear")
-with col2:
-current_my_year = st.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1, key="sk_cyear")
-current_age = st.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1, key="sk_age")
-with col3:
-b_month = st.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1, key="sk_m")
-b_day = st.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2, key="sk_d")
-bday_year = st.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1, key="sk_ady")
+selected_day = col1.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5, key="sk_day")
+birth_my_year = col1.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1, key="sk_byear")
+current_my_year = col2.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1, key="sk_cyear")
+current_age = col2.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1, key="sk_age")
+b_month = col3.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1, key="sk_m")
+b_day = col3.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2, key="sk_d")
+bday_year = col3.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1, key="sk_ady")
 if st.button("🔮 ဆန်းကျမ်း တွက်ချက်ဟောမည်", use_container_width=True, key="sk_btn"):
 try:
 current_year_bday = date(bday_year, b_month, b_day)
