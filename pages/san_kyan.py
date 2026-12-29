@@ -70,7 +70,7 @@ matching_house_pairs = {"အထွန်း": "မရဏ", "မရဏ": "အထ�
 buddhahu_rahu_meaning = "စာချုပ်စာတမ်း၊ ဆက်သွယ်ရေး၊ ငွေကြေးစာရင်းဇယား၊ စကားအပြောအဆိုနှင့် မထင်မှတ်သော အပြောင်းအလဲ/အခွင့်အလမ်း ကိစ္စများ ကြုံမည်။"
 antar_dasha_meanings = {
     "တနင်္ဂနွေ": "ဂုဏ်သိက္ခာ၊ အကြီးအကဲ၊ အစိုးရ/ဥပဒေရေးရာ ကိစ္စများနှင့် အဓိက ပတ်သက်ရမည်။",
-    "တနင်္လာ": "စိတ်ခံစားချက်၊ ခရီးသွားလာခြင်း၊ မိခင်/အမျိုးသီးကိစ္စနှင့် ငွေကြေးအဝင်အထွက် များမည်။",
+    "တနင်္လာ": "စိတ်ခံစားချက်၊ ခရီးသွားလာခြင်း၊ မိခင်/အမျိုးသမီးကိစ္စနှင့် ငွေကြေးအဝင်အထွက် များမည်။",
     "အင်္ဂါ": "လုပ်ငန်းကိုင်ငန်း ရဲရင့်စွာ လုပ်ဆောင်ရခြင်း၊ စက်ပစ္စည်းနှင့် စိတ်မြန်ဒေါသထွက်မှု သတိပြုရမည်။",
     "ဗုဒ္ဓဟူး": buddhahu_rahu_meaning,
     "ရာဟု": buddhahu_rahu_meaning,
@@ -134,23 +134,18 @@ def generate_combined_prediction(dept_idx, t_level_idx, mb_name, total_score):
 
 st.header("🔱 ဆန်းကျမ်းဗေဒင် စနစ် (မဟာဘုတ်၊ သက်ရောက်၊ ဆန်းကျင် နှင့် ဒသာ)")
 
-with st.form("san_kyan_main_form"):
-# Line 137 မှ 152 အထိကို အောက်ပါအတိုင်း အစားထိုးလိုက်ပါ (Space ရွှေ့စရာ မလိုပါ)
 col1, col2, col3 = st.columns(3)
 with col1:
-    selected_day = st.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5, key="sk_day")
-    birth_my_year = st.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1, key="sk_byear")
+selected_day = st.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5, key="sk_day")
+birth_my_year = st.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1, key="sk_byear")
 with col2:
-    current_my_year = st.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1, key="sk_cyear")
-    current_age = st.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1, key="sk_age")
+current_my_year = st.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1, key="sk_cyear")
+current_age = st.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1, key="sk_age")
 with col3:
-    b_month = st.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1, key="sk_m")
-    b_day = st.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2, key="sk_d")
-    bday_year = st.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1, key="sk_ady")
-
-submitted = st.button("🔮 ဆန်းကျမ်း တွက်ချက်ဟောမည်", use_container_width=True, key="sk_btn")
-
-if submitted:
+b_month = st.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1, key="sk_m")
+b_day = st.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2, key="sk_d")
+bday_year = st.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1, key="sk_ady")
+if st.button("🔮 ဆန်းကျမ်း တွက်ချက်ဟောမည်", use_container_width=True, key="sk_btn"):
 try:
 current_year_bday = date(bday_year, b_month, b_day)
 except ValueError:
@@ -179,7 +174,7 @@ thetyout_pillar = [(top_num - i) % 7 for i in range(7)]
 birth_pos_idx = thetyout_pillar.index(birth_num)
 lwe_top_num = (birth_num + khwin_lwe_map[birth_pos_idx]) % 7
 khwin_lwe_pillar = [(lwe_top_num - i) % 7 for i in range(7)]
-paired_list = []
+paired_list = list()
 for i in range(7):
 d1 = 7 if thetyout_pillar[i] == 0 else thetyout_pillar[i]
 d2 = 7 if khwin_lwe_pillar[i] == 0 else khwin_lwe_pillar[i]
