@@ -1,6 +1,8 @@
 import streamlit as st
 from datetime import date, timedelta
+from san_kyan import show_san_kyan
 
+show_san_kyan()
 # ၁။ အခြေခံ သတ်မှတ်ချက်များ (ရာဟုနှင့် ဗုဒ္ဓဟူး 4 အဖြစ် အတူယူသည်)
 eight_planets = ("တနင်္ဂနွေ", "တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "စနေ", "ကြာသပတေး", "ရာဟု", "သောကြာ")
 day_options = {
