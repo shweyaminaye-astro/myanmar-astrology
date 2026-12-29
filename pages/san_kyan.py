@@ -135,18 +135,21 @@ def generate_combined_prediction(dept_idx, t_level_idx, mb_name, total_score):
 st.header("🔱 ဆန်းကျမ်းဗေဒင် စနစ် (မဟာဘုတ်၊ သက်ရောက်၊ ဆန်းကျင် နှင့် ဒသာ)")
 
 with st.form("san_kyan_main_form"):
+# Line 137 မှ 152 အထိကို အောက်ပါအတိုင်း အစားထိုးလိုက်ပါ (Space ရွှေ့စရာ မလိုပါ)
 col1, col2, col3 = st.columns(3)
 with col1:
-selected_day = st.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5)
-birth_my_year = st.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1)
+    selected_day = st.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5, key="sk_day")
+    birth_my_year = st.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1, key="sk_byear")
 with col2:
-current_my_year = st.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1)
-current_age = st.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1)
+    current_my_year = st.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1, key="sk_cyear")
+    current_age = st.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1, key="sk_age")
 with col3:
-b_month = st.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1)
-b_day = st.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2)
-bday_year = st.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1)
-submitted = st.form_submit_button("🔮 ဆန်းကျမ်း တွက်ချက်ဟောမည်", use_container_width=True)
+    b_month = st.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1, key="sk_m")
+    b_day = st.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2, key="sk_d")
+    bday_year = st.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1, key="sk_ady")
+
+submitted = st.button("🔮 ဆန်းကျမ်း တွက်ချက်ဟောမည်", use_container_width=True, key="sk_btn")
+
 if submitted:
 try:
 current_year_bday = date(bday_year, b_month, b_day)
