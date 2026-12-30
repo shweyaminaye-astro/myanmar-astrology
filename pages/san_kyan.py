@@ -333,7 +333,7 @@ with tab3:
     # ဇာတာရှင်၏ မွေးနေ့အလိုက် ယတြာ ရွေးယူခြင်း (b_date နေရာတွင် ဆရာမ၏ မွေးသက္ကရာဇ် variable ထည့်ပါ)
     selected_yadaya = yadaya_dict[b_day.weekday()]
     
-       viber_text = (
+    viber_text = (
         "🔮 တစ်နှစ်စာ ရက်ပိုင်းအလိုက် ကံကြမ္မာ ဟောစာတမ်း 🔮\n"
         "— ဆရာမရွှေယမင်းအေး (ဆန်းမေတ္တာ) —\n\n"
         + "\n\n".join(viber_list)
