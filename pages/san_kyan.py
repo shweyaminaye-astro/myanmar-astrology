@@ -2,6 +2,28 @@ import streamlit as st
 from datetime import date, timedelta
 
 st.set_page_config(page_title="ဆန်းကျမ်းဗေဒင် စနစ်", page_icon="🔱", layout="wide")
+import streamlit as st
+from datetime import date, timedelta
+
+st.set_page_config(page_title="ဆန်းကျမ်းဗေဒင် စနစ်", page_icon="🔱", layout="wide")
+
+# ==========================================================
+# 🔒 စာမျက်နှာ သော့ခတ်ခြင်း (Password Protection)
+# ==========================================================
+if "san_unlocked" not in st.session_state:
+    st.session_state.san_unlocked = False
+
+if not st.session_state.san_unlocked:
+    st.subheader("🔒 ကိုယ်ပိုင် ဆန်းကျမ်းစနစ် (သော့ခတ်ထားပါသည်)")
+    pwd = st.text_input("စကားဝှက် (Password) ရိုက်ထည့်ပါ-", type="password")
+    if st.button("🔓 ဖွင့်မည်"):
+        if pwd == "shweyamin123":  # <-- ဤနေရာတွင် ကိုယ်ကြိုက်နှစ်သက်ရာ Password ပြောင်းရေးနိုင်သည်
+            st.session_state.san_unlocked = True
+            st.rerun()
+        else:
+            st.error("❌ စကားဝှက် မှားယွင်းနေပါသည်။")
+    st.stop()
+# ==========================================================
 
 eight_planets = ("တနင်္ဂနွေ", "တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "စနေ", "ကြာသပတေး", "ရာဟု", "သောကြာ")
 day_options = {
