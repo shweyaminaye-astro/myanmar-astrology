@@ -296,20 +296,7 @@ with tab3:
 
         is_now = period_start <= today < period_end
         header_tag = " ◀◀ (လက်ရှိ ရောက်ဆဲကာလ)" if is_now else ""
-    st.divider()
-    st.subheader("📋 လာမေးသူထံ Viber မှ တိုက်ရိုက်ပို့ရန် ဟောစာတမ်း")
-
-    viber_text = (
-        "🔮 တစ်နှစ်စာ ရက်ပိုင်းအလိုက် ကံကြမ္မာ ဟောစာတမ်း 🔮\n"
-        "— ဆရာမရွှေယမင်းအေး (ဆန်းမေတ္တာ) —\n\n"
-        + "\n\n".join(viber_list)
-        + "\n\n━━━━━━━━━━━━━━━━━━━━\n"
-        "🌐 နေ့စဉ်တာရာဟောကိန်း အခမဲ့တွက်ချက်ရန် -\n"
-        "https://streamlit.app"
-    )
-
-st.code(viber_text, language=None)
-st.caption("👆 အပေါ်က အကွက် ညာဘက်အပေါ်ထောင့်ရှိ Copy သင်္ကေတလေးကို နှိပ်ပြီး Viber ထဲ တိုက်ရိုက် Paste ချပို့နိုင်ပါသည်။")
+    
 
         with st.container(border=True):
             if is_now:
@@ -326,6 +313,20 @@ st.caption("👆 အပေါ်က အကွက် ညာဘက်အပေါ�
         )
 
         period_start = period_end
+    st.divider()
+    st.subheader("📋 လာမေးသူထံ Viber မှ တိုက်ရိုက်ပို့ရန် ဟောစာတမ်း")
+
+    viber_text = (
+        "🔮 တစ်နှစ်စာ ရက်ပိုင်းအလိုက် ကံကြမ္မာ ဟောစာတမ်း 🔮\n"
+        "— ဆရာမရွှေယမင်းအေး (ဆန်းမေတ္တာ) —\n\n"
+        + "\n\n".join(viber_list)
+        + "\n\n━━━━━━━━━━━━━━━━━━━━\n"
+        "🌐 နေ့စဉ်တာရာဟောကိန်း အခမဲ့တွက်ချက်ရန် -\n"
+        "https://streamlit.app"
+    )
+
+st.code(viber_text, language=None)
+st.caption("👆 အပေါ်က အကွက် ညာဘက်အပေါ်ထောင့်ရှိ Copy သင်္ကေတလေးကို နှိပ်ပြီး Viber ထဲ တိုက်ရိုက် Paste ချပို့နိုင်ပါသည်။")
 
 
 
