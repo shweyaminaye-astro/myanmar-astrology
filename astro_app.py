@@ -4,7 +4,6 @@ import numpy as np
 from datetime import datetime, date, time, timedelta, timezone
 from skyfield.api import load
 import streamlit.components.v1 as components
-from san_kyan import show_san_kyan
 
 st.set_page_config(page_title="Shweyamin Astro - မြန်မာ့နက္ခတ်ဗေဒင်", page_icon="🪐", layout="wide")
 st.subheader("🪐 Shweyamin Astro - မြန်မာ့နက္ခတ်ဗေဒင်နှင့် ဇာတာတွက်ချက်မှု စနစ်")
