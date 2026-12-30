@@ -338,7 +338,7 @@ with tab3:
         f"{selected_yadaya}\n\n"
         "━━━━━━━━━━━━━━━━━━━━\n"
         "🌐 နေ့စဉ်တာရာဟောကိန်း အခမဲ့တွက်ချက်ရန် -\n"
-        "https://streamlit.app"
+        "https://myanmar-astrology-i8zp.onrender.com/"
     )
     st.code(viber_text, language=None)
     st.caption("👆 အပေါ်က အကွက် ညာဘက်အပေါ်ထောင့်ရှိ Copy သင်္ကေတလေးကို နှိပ်ပြီး Viber ထဲ တိုက်ရိုက် Paste ချပို့နိုင်ပါသည်။")
