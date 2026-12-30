@@ -329,6 +329,7 @@ with tab3:
 
     selected_yadaya = yadaya_by_name.get(selected_day, "")
 
+
     
     # ဇာတာရှင်၏ မွေးနေ့အလိုက် ယတြာ ရွေးယူခြင်း (b_date နေရာတွင် ဆရာမ၏ မွေးသက္ကရာဇ် variable ထည့်ပါ)
     selected_yadaya = yadaya_dict[b_date.weekday()]
