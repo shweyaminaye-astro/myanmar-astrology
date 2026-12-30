@@ -135,104 +135,103 @@ def generate_combined_prediction(dept_idx, t_level_idx, mb_name, total_score):
 st.header("🔱 ဆန်းကျမ်းဗေဒင် စနစ် (မဟာဘုတ်၊ သက်ရောက်၊ ဆန်းကျင် နှင့် ဒသာ)")
 
 col1, col2, col3 = st.columns(3)
-with col1:
-    selected_day = col1.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5, key="sk_day")
-    birth_my_year = col1.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1, key="sk_byear")
-    current_my_year = col2.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1, key="sk_cyear")
-    current_age = col2.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1, key="sk_age")
-    b_month = col3.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1, key="sk_m")
-    b_day = col3.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2, key="sk_d")
-    bday_year = col3.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1, key="sk_ady")
-    if st.button("🔮 ဆန်းကျမ်း တွက်ချက်ဟောမည်", use_container_width=True, key="sk_btn"):
-    try:
-    current_year_bday = date(bday_year, b_month, b_day)
-    except ValueError:
-    st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
-    st.stop()
-    birth_day_num = day_options[selected_day]
-    start_idx = day_to_index[birth_day_num]
-    birth_planet = eight_planets[start_idx]
-    birth_num = planet_to_num[birth_planet]
-    natal_h, natal_rem = get_mahabote_houses(birth_my_year)
-    koza_h, koza_rem = get_mahabote_houses(current_my_year)
-    koza_mb_map, _ = get_koza_mb_map(current_my_year)
-    san_kyin_num = 0
-    matched_pair_str = ""
-    for n_h, k_h in matching_house_pairs.items():
-    if natal_h[n_h] == koza_h[k_h]:
-    san_kyin_num = natal_h[n_h]
-    matched_pair_str = f"မူလ ({n_h}) နှင့် ကောဇာ ({k_h})"
-    break
-    pakkha_num = (san_kyin_num - 1) % 7
-    rem = (current_age - 1) % 8
-    thetyout_idx = (start_idx - 1) % 8 if rem == 0 else (start_idx + rem) % 8
-    current_lord = eight_planets[thetyout_idx]
-    top_num = thetyout_top_num[current_lord]
-    thetyout_pillar = [(top_num - i) % 7 for i in range(7)]
-    birth_pos_idx = thetyout_pillar.index(birth_num)
-    lwe_top_num = (birth_num + khwin_lwe_map[birth_pos_idx]) % 7
-    khwin_lwe_pillar = [(lwe_top_num - i) % 7 for i in range(7)]
-    paired_list = list()
-    for i in range(7):
-    d1 = 7 if thetyout_pillar[i] == 0 else thetyout_pillar[i]
-    d2 = 7 if khwin_lwe_pillar[i] == 0 else khwin_lwe_pillar[i]
-    paired_list.append((f"{d1}{d2}", i))
-    st.divider()
-    st.subheader(f"🌟 {birth_planet}သား/သမီး | မူလ {natal_rem} ကြွင်း | ကောဇာ {koza_rem} ကြွင်း | အသက် ({current_age}) နှစ် — 【 {current_lord} သက်ရောက် 】")
-    tab1, tab2, tab3 = st.tabs([
-    "၁။ မဟာဘုတ် နှင့် ဆန်းကျင်/ပက္ခ",
-    "၂။ သက်ရောက်/ခွင်လွဲ (မူလ ၈ ဌာန အား)",
-    "၃။ ၄၅ ရက်စီ ဒသာ (၈) ပိုင်း"
-    ])
-    with tab1:
-    st.markdown(f"#### 📌 တိုက်ဆိုင်သည့်အိမ်: {matched_pair_str}")
-    c1, c2 = st.columns(2)
-    with c1:
-    st.error(f"🚫 ဆန်းကျင်နံ: {num_to_planet_name[san_kyin_num]}")
-    with c2:
-    st.warning(f"⚠️ ပက္ခနံ: {num_to_planet_name[pakkha_num]}")
-    st.info(san_kyin_predictions[san_kyin_num])
-    with tab2:
-    st.write(f"သက်ရောက်တိုင်: {thetyout_pillar}  |  ခွင်လွဲတိုင်: {khwin_lwe_pillar} ({'အာမေဋိတ်တိုင်' if birth_pos_idx == 1 else 'ခွင်လွဲတိုင်'})")
-    for i in range(8):
-    p_idx = (start_idx + i) % 8
-    p_name = eight_planets[p_idx]
-    p_num = planet_to_num[p_name]
-    t_level_idx = thetyout_pillar.index(p_num)
-    t_level_name = pillar_levels[t_level_idx]
-    t_score = thetyout_scores[t_level_idx]
-    lwe_num = khwin_lwe_pillar[t_level_idx]
-    mb_name, lwe_score, _ = koza_mb_map[lwe_num]
-    total_score = t_score + lwe_score
-    dept_title, dept_desc = ashta_lagna_meanings[i]
-    full_pred = generate_combined_prediction(i, t_level_idx, mb_name, total_score)
-    with st.container(border=True):
-    st.markdown(f"#### 【 {dept_title} 】 ➔ {p_name} ဂြိုဟ် | အတွဲ: {p_num or 7}{lwe_num or 7} | စုစုပေါင်းအား: {total_score:+d} မှတ်")
-    st.write(f"• သက်ရောက်: {t_level_name} ({t_score:+d})  +  ခွင်လွဲကောဇာ: 【 {mb_name} 】 ({lwe_score:+d})")
-    st.write(f"• ဟောစာတမ်း: {full_pred}")
-    with tab3:
-    pakkha_idx = next((idx for idx, (pair, _) in enumerate(paired_list) if pair in pakkha_pairs), 0)
-    eight_step_pairs = [paired_list[(pakkha_idx - step) % 7] for step in range(8)]
-    st.write(f"⬆️ ပက္ခတွဲမှ စ၍ အထက်သို့ အစဉ်: {' ➔ '.join([p[0] for p in eight_step_pairs])}")
-    today = date.today()
-    period_start = current_year_bday
-    for step in range(8):
-    period_end = period_start + timedelta(days=45)
-    sub_lord = eight_planets[(thetyout_idx + step) % 8]
-    pair_code, t_idx = eight_step_pairs[step]
-    sub_lord_display = "ဗုဒ္ဓဟူး / ရာဟု (၄)" if sub_lord in ("ဗုဒ္ဓဟူး", "ရာဟု") else f"{sub_lord} ({planet_to_num[sub_lord] or 7})"
-    p_level_name = pillar_short_names[t_idx]
-    t_score = thetyout_scores[t_idx]
-    lwe_num = khwin_lwe_pillar[t_idx]
-    mb_name, lwe_score, mb_desc = koza_mb_map[lwe_num]
-    total_score = t_score + lwe_score
-    is_now = period_start <= today < period_end
-    header_tag = " ◀◀ (လက်ရှိ ရောက်ဆဲကာလ)" if is_now else ""
-    with st.container(border=True):
-    if is_now:
-    st.success(f"【 အပိုင်း {step+1} 】 {period_start.strftime('%Y-%m-%d')} မှ {period_end.strftime('%Y-%m-%d')} အထိ{header_tag}")
-    else:
-    st.markdown(f"【 အပိုင်း {step+1} 】 {period_start.strftime('%Y-%m-%d')} မှ {period_end.strftime('%Y-%m-%d')} အထိ")
-    st.write(f"• ဒသာဂြိုဟ်: {current_lord} - {sub_lord_display} ဒသာ  |  ချိတ်ဆက်အတွဲ: 【 {pair_code} 】 ({p_level_name} {t_score:+d} + ကောဇာ {mb_name} {lwe_score:+d} = {total_score:+d} မှတ်)")
-    st.write(f"• ဒသာအဟော: {antar_dasha_meanings[sub_lord]} ထို့အပြင် {mb_desc} ကြုံတွေ့ရမည်။")
-    period_start = period_end
+selected_day = col1.selectbox("မွေးနေ့နံ ရွေးချယ်ပါ-", list(day_options.keys()), index=5, key="sk_day")
+birth_my_year = col1.number_input("မွေးဖွားသည့် မြန်မာသက္ကရာဇ်-", min_value=1250, max_value=1450, value=1339, step=1, key="sk_byear")
+current_my_year = col2.number_input("လက်ရှိ ရောက်ဆဲ မြန်မာသက္ကရာဇ်-", min_value=1300, max_value=1450, value=1388, step=1, key="sk_cyear")
+current_age = col2.number_input("လက်ရှိ ရောက်ဆဲအသက်-", min_value=1, max_value=120, value=49, step=1, key="sk_age")
+b_month = col3.selectbox("မွေးလ (အင်္ဂလိပ်လ)-", list(range(1, 13)), index=1, key="sk_m")
+b_day = col3.selectbox("မွေးရက် (အင်္ဂလိပ်ရက်)-", list(range(1, 32)), index=2, key="sk_d")
+bday_year = col3.number_input("ဒသာစတင်တွက်မည့် ခုနှစ် (A.D)-", min_value=1950, max_value=2050, value=2026, step=1, key="sk_ady")
+if st.button("🔮 ဆန်းကျမ်း တွက်ချက်ဟောမည်", use_container_width=True, key="sk_btn"):
+try:
+current_year_bday = date(bday_year, b_month, b_day)
+except ValueError:
+st.error("ရွေးချယ်ထားသော လတွင် ထိုရက် မရှိပါ။")
+st.stop()
+birth_day_num = day_options[selected_day]
+start_idx = day_to_index[birth_day_num]
+birth_planet = eight_planets[start_idx]
+birth_num = planet_to_num[birth_planet]
+natal_h, natal_rem = get_mahabote_houses(birth_my_year)
+koza_h, koza_rem = get_mahabote_houses(current_my_year)
+koza_mb_map, _ = get_koza_mb_map(current_my_year)
+san_kyin_num = 0
+matched_pair_str = ""
+for n_h, k_h in matching_house_pairs.items():
+if natal_h[n_h] == koza_h[k_h]:
+san_kyin_num = natal_h[n_h]
+matched_pair_str = f"မူလ ({n_h}) နှင့် ကောဇာ ({k_h})"
+break
+pakkha_num = (san_kyin_num - 1) % 7
+rem = (current_age - 1) % 8
+thetyout_idx = (start_idx - 1) % 8 if rem == 0 else (start_idx + rem) % 8
+current_lord = eight_planets[thetyout_idx]
+top_num = thetyout_top_num[current_lord]
+thetyout_pillar = [(top_num - i) % 7 for i in range(7)]
+birth_pos_idx = thetyout_pillar.index(birth_num)
+lwe_top_num = (birth_num + khwin_lwe_map[birth_pos_idx]) % 7
+khwin_lwe_pillar = [(lwe_top_num - i) % 7 for i in range(7)]
+paired_list = list()
+for i in range(7):
+d1 = 7 if thetyout_pillar[i] == 0 else thetyout_pillar[i]
+d2 = 7 if khwin_lwe_pillar[i] == 0 else khwin_lwe_pillar[i]
+paired_list.append((f"{d1}{d2}", i))
+st.divider()
+st.subheader(f"🌟 {birth_planet}သား/သမီး | မူလ {natal_rem} ကြွင်း | ကောဇာ {koza_rem} ကြွင်း | အသက် ({current_age}) နှစ် — 【 {current_lord} သက်ရောက် 】")
+tab1, tab2, tab3 = st.tabs([
+"၁။ မဟာဘုတ် နှင့် ဆန်းကျင်/ပက္ခ",
+"၂။ သက်ရောက်/ခွင်လွဲ (မူလ ၈ ဌာန အား)",
+"၃။ ၄၅ ရက်စီ ဒသာ (၈) ပိုင်း"
+])
+with tab1:
+st.markdown(f"#### 📌 တိုက်ဆိုင်သည့်အိမ်: {matched_pair_str}")
+c1, c2 = st.columns(2)
+with c1:
+st.error(f"🚫 ဆန်းကျင်နံ: {num_to_planet_name[san_kyin_num]}")
+with c2:
+st.warning(f"⚠️ ပက္ခနံ: {num_to_planet_name[pakkha_num]}")
+st.info(san_kyin_predictions[san_kyin_num])
+with tab2:
+st.write(f"သက်ရောက်တိုင်: {thetyout_pillar}  |  ခွင်လွဲတိုင်: {khwin_lwe_pillar} ({'အာမေဋိတ်တိုင်' if birth_pos_idx == 1 else 'ခွင်လွဲတိုင်'})")
+for i in range(8):
+p_idx = (start_idx + i) % 8
+p_name = eight_planets[p_idx]
+p_num = planet_to_num[p_name]
+t_level_idx = thetyout_pillar.index(p_num)
+t_level_name = pillar_levels[t_level_idx]
+t_score = thetyout_scores[t_level_idx]
+lwe_num = khwin_lwe_pillar[t_level_idx]
+mb_name, lwe_score, _ = koza_mb_map[lwe_num]
+total_score = t_score + lwe_score
+dept_title, dept_desc = ashta_lagna_meanings[i]
+full_pred = generate_combined_prediction(i, t_level_idx, mb_name, total_score)
+with st.container(border=True):
+st.markdown(f"#### 【 {dept_title} 】 ➔ {p_name} ဂြိုဟ် | အတွဲ: {p_num or 7}{lwe_num or 7} | စုစုပေါင်းအား: {total_score:+d} မှတ်")
+st.write(f"• သက်ရောက်: {t_level_name} ({t_score:+d})  +  ခွင်လွဲကောဇာ: 【 {mb_name} 】 ({lwe_score:+d})")
+st.write(f"• ဟောစာတမ်း: {full_pred}")
+with tab3:
+pakkha_idx = next((idx for idx, (pair, _) in enumerate(paired_list) if pair in pakkha_pairs), 0)
+eight_step_pairs = [paired_list[(pakkha_idx - step) % 7] for step in range(8)]
+st.write(f"⬆️ ပက္ခတွဲမှ စ၍ အထက်သို့ အစဉ်: {' ➔ '.join([p[0] for p in eight_step_pairs])}")
+today = date.today()
+period_start = current_year_bday
+for step in range(8):
+period_end = period_start + timedelta(days=45)
+sub_lord = eight_planets[(thetyout_idx + step) % 8]
+pair_code, t_idx = eight_step_pairs[step]
+sub_lord_display = "ဗုဒ္ဓဟူး / ရာဟု (၄)" if sub_lord in ("ဗုဒ္ဓဟူး", "ရာဟု") else f"{sub_lord} ({planet_to_num[sub_lord] or 7})"
+p_level_name = pillar_short_names[t_idx]
+t_score = thetyout_scores[t_idx]
+lwe_num = khwin_lwe_pillar[t_idx]
+mb_name, lwe_score, mb_desc = koza_mb_map[lwe_num]
+total_score = t_score + lwe_score
+is_now = period_start <= today < period_end
+header_tag = " ◀◀ (လက်ရှိ ရောက်ဆဲကာလ)" if is_now else ""
+with st.container(border=True):
+if is_now:
+st.success(f"【 အပိုင်း {step+1} 】 {period_start.strftime('%Y-%m-%d')} မှ {period_end.strftime('%Y-%m-%d')} အထိ{header_tag}")
+else:
+st.markdown(f"【 အပိုင်း {step+1} 】 {period_start.strftime('%Y-%m-%d')} မှ {period_end.strftime('%Y-%m-%d')} အထိ")
+st.write(f"• ဒသာဂြိုဟ်: {current_lord} - {sub_lord_display} ဒသာ  |  ချိတ်ဆက်အတွဲ: 【 {pair_code} 】 ({p_level_name} {t_score:+d} + ကောဇာ {mb_name} {lwe_score:+d} = {total_score:+d} မှတ်)")
+st.write(f"• ဒသာအဟော: {antar_dasha_meanings[sub_lord]} ထို့အပြင် {mb_desc} ကြုံတွေ့ရမည်။")
+period_start = period_end
