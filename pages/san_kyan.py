@@ -275,7 +275,8 @@ with tab3:
 
     today = date.today()
     period_start = current_year_bday
-
+    
+    viber_list = []
     for step in range(8):
         period_end = period_start + timedelta(days=45)
         sub_lord = eight_planets[(thetyout_idx + step) % 8]
@@ -295,6 +296,20 @@ with tab3:
 
         is_now = period_start <= today < period_end
         header_tag = " ◀◀ (လက်ရှိ ရောက်ဆဲကာလ)" if is_now else ""
+    st.divider()
+    st.subheader("📋 လာမေးသူထံ Viber မှ တိုက်ရိုက်ပို့ရန် ဟောစာတမ်း")
+
+    viber_text = (
+        "🔮 တစ်နှစ်စာ ရက်ပိုင်းအလိုက် ကံကြမ္မာ ဟောစာတမ်း 🔮\n"
+        "— ဆရာမရွှေယမင်းအေး (ဆန်းမေတ္တာ) —\n\n"
+        + "\n\n".join(viber_list)
+        + "\n\n━━━━━━━━━━━━━━━━━━━━\n"
+        "🌐 နေ့စဉ်တာရာဟောကိန်း အခမဲ့တွက်ချက်ရန် -\n"
+        "https://streamlit.app"
+    )
+
+st.code(viber_text, language=None)
+st.caption("👆 အပေါ်က အကွက် ညာဘက်အပေါ်ထောင့်ရှိ Copy သင်္ကေတလေးကို နှိပ်ပြီး Viber ထဲ တိုက်ရိုက် Paste ချပို့နိုင်ပါသည်။")
 
         with st.container(border=True):
             if is_now:
@@ -305,6 +320,10 @@ with tab3:
             st.write(f"• **ဒသာဂြိုဟ်:** {current_lord} - {sub_lord_display} ဒသာ  |  **ချိတ်ဆက်အတွဲ:** 【 `{pair_code}` 】 (စုစုပေါင်းအား: **{total_score:+d} မှတ်**)")
             st.write(f"• **ဒသာလွှဲယူပုံ:** မူလ **{orig_name}** ကျသဖြင့် ➔ **{mapped_name}** အဟောကို ယူဟောသည်။")
             st.write(f"• **ဒသာအဟော:** {mapped_pred} ({antar_dasha_meanings[sub_lord]} ထို့အပြင် ကောဇာ {mb_name} အရ {mb_desc} ကြုံတွေ့ရမည်။)")
+            viber_list.append(
+        f"• {period_start.strftime('%d.%m.%Y')} မှ {period_end.strftime('%d.%m.%Y')} အထိ{header_tag}\n"
+        f"{antar_dasha_meanings[sub_lord]} ထို့အပြင် {mb_desc} ကြုံတွေ့ရမည်။"
+        )
 
         period_start = period_end
 
