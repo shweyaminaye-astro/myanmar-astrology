@@ -248,6 +248,27 @@ with tab2:
             st.write(f"• **ဟောစာတမ်း:** {full_pred}")
 
 with tab3:
+    # ဒသာအဟော ပြောင်းလဲယူဆရမည့် ဥပဒေသဇယား (0:တိုင်ထိပ်, 1:ပြ, 2:တန်းစီး, 3:တန်းကပ်, 4:နိစ်လေး, 5:နိစ်ကြီး, 6:တိုင်ခြေ)
+    dasha_lwe_map = {
+        0: 2,  # တိုင်ထိပ် -> တန်းစီး
+        1: 5,  # ပြ -> နိစ်ကြီး
+        2: 0,  # တန်းစီး -> တိုင်ထိပ်
+        3: 6,  # တန်းကပ် -> တိုင်ခြေ
+        4: 5,  # နိစ်လေး -> နိစ်ကြီး
+        5: 4,  # နိစ်ကြီး -> နိစ်လေး (နှင့် ပြ)
+        6: 3   # တိုင်ခြေ -> တန်းကပ်
+    }
+
+    dasha_level_meanings = (
+        "【 တိုင်ထိပ် အဟော 】 မကြိုးစားရဘဲ အလိုအလျောက် အခွင့်အလမ်းပေါ်လာပြီး အလုံးစုံ အဆင်ပြေအောင်မြင်မည်။",
+        "【 ပြ အဟော 】 သူတစ်ပါး၏ ကူညီထောက်ပံ့မှု၊ ဆက်သွယ်ပေးမှုကြောင့် အကျိုးဖြစ်ထွန်းမည်။",
+        "【 တန်းစီး အဟော 】 ကံကိုချည်း အားကိုး၍မရဘဲ ကိုယ်တိုင် ဇွဲရှိရှိ ကြိုးစားအားထုတ်မှသာ အကျိုးအမြတ် ရရှိမည်။",
+        "【 တန်းကပ် အဟော 】 'မတို့ရ၊ မထိရ' ကာလဖြစ်သဖြင့် အသစ်စတင်ခြင်း၊ အာမခံခြင်းနှင့် ငွေကြေးစွန့်စားခြင်းကို အထူးရှောင်ကြဉ်ပါ။",
+        "【 နိစ်လေး (မန္ဒနိစ်) အဟော 】 မူလအခြေအနေထက် အနည်းငယ် လျော့ကျတတ်ပြီး သူတစ်ပါးနှင့် ဆက်ဆံရေး/အကူအညီ (ပြ) ကို သတိထားရမည်။",
+        "【 နိစ်ကြီး (တိက္ခနိစ်) အဟော 】 အကျပ်အတည်းနှင့် ပိတ်မိနေသကဲ့သို့ ကြန့်ကြာနှောင့်နှေးမှုများ ပြင်းထန်စွာ ကြုံတွေ့ရတတ်သဖြင့် အထူးစိတ်ရှည်သည်းခံပါ။",
+        "【 တိုင်ခြေ အဟော 】 အားနည်းနေချိန်ဖြစ်ပြီး ကိစ္စဟောင်းများ ပြီးဆုံးခြင်းနှင့် အောက်ခြေမှ ပြန်လည်တည်ဆောက်ရခြင်း ကြုံမည်။"
+    )
+
     pakkha_idx = next((idx for idx, (pair, _) in enumerate(paired_list) if pair in pakkha_pairs), 0)
     eight_step_pairs = [paired_list[(pakkha_idx - step) % 7] for step in range(8)]
     st.write(f"⬆️ **ပက္ခတွဲမှ စ၍ အထက်သို့ အစဉ်:** `{' ➔ '.join([p[0] for p in eight_step_pairs])}`")
@@ -260,8 +281,13 @@ with tab3:
         sub_lord = eight_planets[(thetyout_idx + step) % 8]
         pair_code, t_idx = eight_step_pairs[step]
 
+        # ဒသာဥပဒေသအရ ပြောင်းလဲယူရမည့် တိုင်အဆင့်နှင့် အဟောရှာခြင်း
+        mapped_idx = dasha_lwe_map[t_idx]
+        orig_name = pillar_short_names[t_idx]
+        mapped_name = "နိစ်လေး + ပြ" if t_idx == 5 else pillar_short_names[mapped_idx]
+        mapped_pred = dasha_level_meanings[mapped_idx]
+
         sub_lord_display = "ဗုဒ္ဓဟူး / ရာဟု (၄)" if sub_lord in ("ဗုဒ္ဓဟူး", "ရာဟု") else f"{sub_lord} ({planet_to_num[sub_lord] or 7})"
-        p_level_name = pillar_short_names[t_idx]
         t_score = thetyout_scores[t_idx]
         lwe_num = khwin_lwe_pillar[t_idx]
         mb_name, lwe_score, mb_desc = koza_mb_map[lwe_num]
@@ -276,10 +302,12 @@ with tab3:
             else:
                 st.markdown(f"**【 အပိုင်း {step+1} 】 {period_start.strftime('%Y-%m-%d')} မှ {period_end.strftime('%Y-%m-%d')} အထိ**")
 
-            st.write(f"• **ဒသာဂြိုဟ်:** {current_lord} - {sub_lord_display} ဒသာ  |  **ချိတ်ဆက်အတွဲ:** 【 `{pair_code}` 】 ({p_level_name} `{t_score:+d}` + ကောဇာ {mb_name} `{lwe_score:+d}` = **{total_score:+d} မှတ်**)")
-            st.write(f"• **ဒသာအဟော:** {antar_dasha_meanings[sub_lord]} ထို့အပြင် {mb_desc} ကြုံတွေ့ရမည်။")
+            st.write(f"• **ဒသာဂြိုဟ်:** {current_lord} - {sub_lord_display} ဒသာ  |  **ချိတ်ဆက်အတွဲ:** 【 `{pair_code}` 】 (စုစုပေါင်းအား: **{total_score:+d} မှတ်**)")
+            st.write(f"• **ဒသာလွှဲယူပုံ:** မူလ **{orig_name}** ကျသဖြင့် ➔ **{mapped_name}** အဟောကို ယူဟောသည်။")
+            st.write(f"• **ဒသာအဟော:** {mapped_pred} ({antar_dasha_meanings[sub_lord]} ထို့အပြင် ကောဇာ {mb_name} အရ {mb_desc} ကြုံတွေ့ရမည်။)")
 
         period_start = period_end
+
 
 
 
