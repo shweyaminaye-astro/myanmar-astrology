@@ -328,12 +328,6 @@ with tab3:
         }
 
     selected_yadaya = yadaya_by_name.get(selected_day, "")
-
-
-    
-    # ဇာတာရှင်၏ မွေးနေ့အလိုက် ယတြာ ရွေးယူခြင်း (b_date နေရာတွင် ဆရာမ၏ မွေးသက္ကရာဇ် variable ထည့်ပါ)
-    selected_yadaya = yadaya_dict[b_date.weekday()]
-    
     viber_text = (
         "🔮 တစ်နှစ်စာ ရက်ပိုင်းအလိုက် ကံကြမ္မာ ဟောစာတမ်း 🔮\n"
         "— ဆရာမရွှေယမင်းအေး (ဆန်းမေတ္တာ) —\n\n"
@@ -345,8 +339,6 @@ with tab3:
         "🌐 နေ့စဉ်တာရာဟောကိန်း အခမဲ့တွက်ချက်ရန် -\n"
         "https://streamlit.app"
     )
-    
-    
     st.code(viber_text, language=None)
     st.caption("👆 အပေါ်က အကွက် ညာဘက်အပေါ်ထောင့်ရှိ Copy သင်္ကေတလေးကို နှိပ်ပြီး Viber ထဲ တိုက်ရိုက် Paste ချပို့နိုင်ပါသည်။")
     
