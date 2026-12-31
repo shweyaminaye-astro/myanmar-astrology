@@ -75,6 +75,8 @@ def get_person_astro(dt, city_val):
     manglik_houses = (1, 2, 4, 7, 8, 12)
     is_manglik = (h_lagna in manglik_houses) or (h_moon in manglik_houses)
     return moon_rasi, nak_idx, pada, is_manglik
+
+
 def calc_ashtakoota(b_rasi, b_nak, b_pada, g_rasi, g_nak, g_pada):
     varna = 1.0 if RASI_VARNA[b_rasi] >= RASI_VARNA[g_rasi] else 0.0
     vashya = float(VASHYA_MATRIX[RASI_VASHYA[b_rasi]][RASI_VASHYA[g_rasi]])
