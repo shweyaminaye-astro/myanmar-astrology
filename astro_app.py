@@ -198,9 +198,10 @@ def calculate_vimshottari(moon_deg, birth_dt):
 EXALT_SIGN = {"sun": 0, "moon": 1, "mars": 9, "mercury": 5, "jupiter barycenter": 3, "venus": 11, "saturn barycenter": 6}
 DEBIL_SIGN = {"sun": 6, "moon": 7, "mars": 3, "mercury": 11, "jupiter barycenter": 9, "venus": 5, "saturn barycenter": 0}
 OWN_SIGNS = {
-    "sun":, "moon":, "mars":, "mercury":,
-    "jupiter barycenter":, "venus":, "saturn barycenter": [9, 10]
+    "sun": (4,), "moon": (3,), "mars": (0, 7), "mercury": (2, 5),
+    "jupiter barycenter": (8, 11), "venus": (1, 6), "saturn barycenter": (9, 10)
 }
+
 
 def check_retrograde(planet_key, t, ayanamsa):
     if planet_key in ["sun", "moon", "rahu", "ketu"]:
