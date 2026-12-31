@@ -195,6 +195,80 @@ def calculate_vimshottari(moon_deg, birth_dt):
         dashas.append((lord_name, curr_dt, end_dt, antars))
         curr_dt = end_dt
     return dashas    
+EXALT_SIGN = {"sun": 0, "moon": 1, "mars": 9, "mercury": 5, "jupiter barycenter": 3, "venus": 11, "saturn barycenter": 6}
+DEBIL_SIGN = {"sun": 6, "moon": 7, "mars": 3, "mercury": 11, "jupiter barycenter": 9, "venus": 5, "saturn barycenter": 0}
+OWN_SIGNS = {
+    "sun":, "moon":, "mars":, "mercury":,
+    "jupiter barycenter":, "venus":, "saturn barycenter": [9, 10]
+}
+
+def check_retrograde(planet_key, t, ayanamsa):
+    if planet_key in ["sun", "moon", "rahu", "ketu"]:
+        return False
+    t_next = ts.tt_jd(t.tt + 0.25)
+    lon1 = get_sidereal_lon(planet_key, t, ayanamsa)
+    lon2 = get_sidereal_lon(planet_key, t_next, ayanamsa)
+    diff = (lon2 - lon1 + 180.0) % 360.0 - 180.0
+    return diff < 0
+
+def get_dignity_label(planet_key, rasi_idx):
+    if planet_key in ["rahu", "ketu"]:
+        return ""
+    if rasi_idx == EXALT_SIGN.get(planet_key):
+        return "ဥစ်"
+    if rasi_idx == DEBIL_SIGN.get(planet_key):
+        return "နိစ်"
+    if rasi_idx in OWN_SIGNS.get(planet_key, []):
+        return "ကသစ်"
+    return ""
+
+def detect_yogas(lagna_rasi, p_rasis, p_degs):
+    yogas = []
+    kendras = [0, 3, 6, 9]
+    
+    # ၁။ ပဉ္စမဟာပုရိသ ယောဂ ၅ မျိုး (Pancha Mahapurusha Yogas)
+    mahapurusha = [
+        ("mars", "ရုစက ယောဂ (Ruchaka Yoga)", "ရဲစွမ်းသတ္တိ ကြီးမားခြင်း၊ ဦးဆောင်နိုင်စွမ်း ရှိခြင်းနှင့် အောင်မြင်ကျော်ကြားခြင်း။"),
+        ("mercury", "ဘဒြ ယောဂ (Bhadra Yoga)", "ဉာဏ်ပညာ ထက်မြက်ခြင်း၊ စကားပြောဆို ကျွမ်းကျင်ခြင်းနှင့် စီးပွားရေး အမြင်ရှိခြင်း။"),
+        ("jupiter barycenter", "ဟံသ ယောဂ (Hamsa Yoga)", "ကိုယ်ကျင့်တရား ကောင်းမွန်ခြင်း၊ ဘာသာရေး ကိုင်းရှိုင်းခြင်းနှင့် လူအများ လေးစားခံရခြင်း။"),
+        ("venus", "မာလဗျ ယောဂ (Malavya Yoga)", "စည်းစိမ်ဥစ္စာ ပြည့်စုံခြင်း၊ အနုပညာ ဝါသနာပါခြင်းနှင့် ချမ်းသာသုခ ရရှိခြင်း။"),
+        ("saturn barycenter", "သသ ယောဂ (Shasha Yoga)", "လုပ်ငန်းကြီးများ အုပ်ချုပ်နိုင်ခြင်း၊ ဇွဲလုံ့လ ကြီးမားခြင်းနှင့် ရာထူးအာဏာ ရရှိခြင်း။")
+    ]
+    for p_key, y_name, y_desc in mahapurusha:
+        r = p_rasis[p_key]
+        if ((r - lagna_rasi) % 12) in kendras and (r == EXALT_SIGN[p_key] or r in OWN_SIGNS[p_key]):
+            yogas.append((y_name, y_desc))
+
+    # ၂။ ဂဇကေသရီ ယောဂ (Gajakesari Yoga)
+    if ((p_rasis["jupiter barycenter"] - p_rasis["moon"]) % 12) in kendras:
+        yogas.append(("ဂဇကေသရီ ယောဂ (Gajakesari Yoga)", "အသိဉာဏ် ပညာကြီးမားခြင်း၊ ဂုဏ်သတင်း ကျော်ဇောခြင်းနှင့် အခက်အခဲများကို ကျော်လွှားနိုင်ခြင်း။"))
+
+    # ၃။ ဗုဒ္ဓါဒိတျ ယောဂ (Budhaditya Yoga)
+    if p_rasis["sun"] == p_rasis["mercury"]:
+        yogas.append(("ဗုဒ္ဓါဒိတျ ယောဂ (Budhaditya Yoga)", "ထက်မြက်သော ဦးနှောက်ဉာဏ်ရည် ရှိခြင်း၊ စီမံခန့်ခွဲမှု ကောင်းမွန်ခြင်းနှင့် ပညာထူးချွန်ခြင်း။"))
+
+    # ၄။ စန္ဒြမင်္ဂလ ယောဂ (Chandra-Mangala Yoga)
+    if p_rasis["moon"] == p_rasis["mars"]:
+        yogas.append(("စန္ဒြမင်္ဂလ ယောဂ (Chandra-Mangala Yoga)", "ကိုယ်ပိုင်အစွမ်းအစဖြင့် ငွေကြေးစီးပွား ရှာဖွေနိုင်စွမ်း အားကောင်းခြင်း။"))
+
+    # ၅။ ဂုရုစဏ္ဍာလ ယောဂ (Guru-Chandal Yoga)
+    if p_rasis["jupiter barycenter"] == p_rasis["rahu"]:
+        yogas.append(("ဂုရုစဏ္ဍာလ ယောဂ (Guru-Chandal Yoga)", "ရိုးရာအစဉ်အလာထက် ဆန်းသစ်သော အတွေးအခေါ် ရှိခြင်း (အဆုံးအဖြတ်များ သတိပြုဆင်ခြင်သင့်သည်)။"))
+
+    # ၆။ ဂြဟဏ ယောဂ (Grahan Yoga - စန်း+ရာဟု/ကိတ်)
+    if p_rasis["moon"] in [p_rasis["rahu"], p_rasis["ketu"]]:
+        yogas.append(("ဂြဟဏ ယောဂ (Grahan Yoga)", "စိတ်ခံစားချက် နက်နဲလွယ်ခြင်း၊ အတွေးလွန်တတ်ခြင်း (တရားဘာဝနာနှင့် စိတ်တည်ငြိမ်အောင် နေထိုင်သင့်သည်)။"))
+
+    # ၇။ နီစဘင်္ဂ ရာဇယောဂ (Neechabhanga Raja Yoga - အခြေခံ စစ်ဆေးချက်)
+    for p_key, p_mm in [("sun", "တနင်္ဂနွေ"), ("moon", "တနင်္လာ"), ("mars", "အင်္ဂါ"), ("mercury", "ဗုဒ္ဓဟူး"), ("jupiter barycenter", "ကြာသပတေး"), ("venus", "သောကြာ"), ("saturn barycenter", "စနေ")]:
+        if p_rasis[p_key] == DEBIL_SIGN[p_key]:
+            # နိစ်မူသော ရာသီတွင် ဥစ်မူမည့်ဂြိုဟ် အတူပူးနေလျှင် နီစဘင်္ဂ ဖြစ်သည်
+            for other_k, ex_r in EXALT_SIGN.items():
+                if ex_r == p_rasis[p_key] and p_rasis[other_k] == p_rasis[p_key]:
+                    yogas.append((f"နီစဘင်္ဂ ရာဇယောဂ ({p_mm} နိစ်ပြေပျောက်ခြင်း)", "အစပိုင်းတွင် အခက်အခဲ ကြုံတွေ့ရသော်လည်း နောက်ပိုင်းတွင် အဆင့်အတန်း မြင့်မားစွာ အောင်မြင်ခြင်း။"))
+                    break
+
+    return yogas
 
 def build_chart_svg(box_items, title="ရာသီစက်", sub="(Rasi Chart)"):
     O, C = chr(60), chr(62)
@@ -261,6 +335,7 @@ if calc_btn:
     t_birth = ts.from_datetime(utc_dt)
     ayanamsha = get_lahiri_ayanamsa(t_birth)
     lagna_deg = calculate_lagna(t_birth, lat, lon, ayanamsha)
+    lagna_rasi_idx = int(lagna_deg // 30.0) % 12
 
     planets = [
         ("တနင်္ဂနွေ (Sun)", "sun", "၁"), ("တနင်္လာ (Moon)", "moon", "၂"), ("အင်္ဂါ (Mars)", "mars", "၃"),
@@ -288,33 +363,56 @@ if calc_btn:
         "ဘာဝ": "၁ တန့် (တနု)",
         "နဝင်း (D9)": lagna_nav_z,
         "ဒီဂရီ": format_deg(lagna_deg),
-        "နက္ခတ်": find_nakshatra(lagna_deg)
+        "အခြေအနေ / နက္ခတ်": find_nakshatra(lagna_deg)
     })
 
     natal_moon_deg = 0.0
+    p_rasis, p_degs, retro_list = {}, {}, []
+
     for p_name, p_key, p_num in planets:
         p_deg = get_sidereal_lon(p_key, t_birth, ayanamsha)
+        p_degs[p_key] = p_deg
+        r_idx = int(p_deg // 30.0) % 12
+        p_rasis[p_key] = r_idx
+
         if p_key == "moon":
             natal_moon_deg = p_deg
+
+        is_ret = check_retrograde(p_key, t_birth, ayanamsha)
+        dig = get_dignity_label(p_key, r_idx)
+        status_tags = []
+        if is_ret:
+            status_tags.append("ဝကြ")
+            retro_list.append(p_name)
+        if dig:
+            status_tags.append(dig)
+        tag_str = f" [{' / '.join(status_tags)}]" if status_tags else ""
+        ret_chart_mark = " (ဝ)" if is_ret else ""
+
         p_z = find_zodiac(p_deg)
         p_bhava_z, bhava_num = get_bhava_zodiac(p_deg, lagna_deg)
         p_nav_z = get_navamsa_zodiac(p_deg)
 
-        d1_box[p_z].append(f"{p_num} ({int(p_deg % 30)}°)")
-        bhava_box[p_bhava_z].append(f"{p_num} ({int(p_deg % 30)}°)")
+        d1_box[p_z].append(f"{p_num} ({int(p_deg % 30)}°){ret_chart_mark}")
+        bhava_box[p_bhava_z].append(f"{p_num} ({int(p_deg % 30)}°){ret_chart_mark}")
         d9_box[p_nav_z].append(f"{p_num}")
 
         house_list.append({
-            "ဂြိုဟ် / လဂ်": p_name,
+            "ဂြိုဟ် / လဂ်": f"{p_name}{tag_str}",
             "ရာသီ (D1)": p_z,
             "ဘာဝ": f"{bhava_num} တန့်",
             "နဝင်း (D9)": p_nav_z,
             "ဒီဂရီ": format_deg(p_deg),
-            "နက္ခတ်": find_nakshatra(p_deg)
+            "အခြေအနေ / နက္ခတ်": find_nakshatra(p_deg)
         })
 
     st.success(f"**{name}** | မွေးရက်: {birth_date} {birth_time} | မြို့: {city} | အယနံသ: {ayanamsha:.4f}°")
-    tab1, tab2, tab3 = st.tabs(["📊 ရာသီစက်၊ ဘာဝစက်နှင့် နဝင်းစက်", "🌙 ယနေ့ တာရာနှင့် စန်းကောဇာ", "⏳ မဟာဒသာနှင့် အန္တရဒသာ"])
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "📊 ရာသီ၊ ဘာဝနှင့် နဝင်းစက်",
+        "🌙 ယနေ့ တာရာနှင့် စန်းကောဇာ",
+        "⏳ မဟာဒသာနှင့် အန္တရဒသာ",
+        "✨ ယောဂများနှင့် ဝကြဂြိုဟ်"
+    ])
 
     with tab1:
         c1, c2, c3 = st.columns(3)
@@ -325,6 +423,7 @@ if calc_btn:
         with c3:
             components.html(build_chart_svg(d9_box, "နဝင်းစက်", "(Navamsa - D9)"), height=395)
 
+        st.caption("*(မှတ်ချက် - ဇာတာခွင်ထဲရှိ **(ဝ)** သည် ဝကြဂြိုဟ် (Retrograde) ကို ဖော်ပြပါသည်)*")
         df_houses = pd.DataFrame(house_list)
         st.dataframe(df_houses, use_container_width=True, hide_index=True)
         st.download_button("📥 ဇာတာအချက်အလက် (CSV) ဒေါင်းလုဒ်ဆွဲရန်", data=df_houses.to_csv(index=False).encode('utf-8-sig'), file_name=f"{name}_astrology.csv", mime="text/csv")
@@ -362,16 +461,10 @@ if calc_btn:
                 break
 
         st.success(f"🌟 **လက်ရှိ ကျရောက်နေသော ဒသာ:** {curr_maha} မဟာဒသာ — {curr_antar} အန္တရဒသာ ({antar_end_str})")
-
         maha_rows = []
         for m_name, m_start, m_end, _ in dasha_data:
             status = "▶️ လက်ရှိ" if m_start <= now_naive <= m_end else ""
-            maha_rows.append({
-                "အခြေအနေ": status,
-                "မဟာဒသာသခင်": m_name,
-                "စတင်ရက်": m_start.strftime("%Y-%m-%d"),
-                "ပြီးဆုံးရက်": m_end.strftime("%Y-%m-%d")
-            })
+            maha_rows.append({"အခြေအနေ": status, "မဟာဒသာသခင်": m_name, "စတင်ရက်": m_start.strftime("%Y-%m-%d"), "ပြီးဆုံးရက်": m_end.strftime("%Y-%m-%d")})
         st.dataframe(pd.DataFrame(maha_rows), use_container_width=True, hide_index=True)
 
         st.markdown("#### 🔍 အန္တရဒသာ အသေးစိတ် ကြည့်ရှုရန်")
@@ -382,14 +475,22 @@ if calc_btn:
                 a_rows = []
                 for a_name, a_start, a_end in antars:
                     a_stat = "▶️ လက်ရှိ" if a_start <= now_naive <= a_end else ""
-                    a_rows.append({
-                        "အခြေအနေ": a_stat,
-                        "အန္တရဒသာသခင်": a_name,
-                        "စတင်ရက်": a_start.strftime("%Y-%m-%d"),
-                        "ပြီးဆုံးရက်": a_end.strftime("%Y-%m-%d")
-                    })
+                    a_rows.append({"အခြေအနေ": a_stat, "အန္တရဒသာသခင်": a_name, "စတင်ရက်": a_start.strftime("%Y-%m-%d"), "ပြီးဆုံးရက်": a_end.strftime("%Y-%m-%d")})
                 st.dataframe(pd.DataFrame(a_rows), use_container_width=True, hide_index=True)
+
+    with tab4:
+        st.markdown("#### 🔄 ဝကြဂြိုဟ်များ (Retrograde Planets)")
+        if retro_list:
+            st.warning(f"**ဤဇာတာတွင် ဝကြ (နောက်ပြန်သွား) နေသော ဂြိုဟ်များ:** {', '.join(retro_list)}")
+        else:
+            st.info("ဤဇာတာတွင် ဝကြ (နောက်ပြန်သွား) နေသော တာရာဂြိုဟ် မရှိပါ။ *(မှတ်ချက် - ရာဟုနှင့် ကိတ်သည် အမြဲတမ်း နောက်ပြန်သွားသော ဂြိုဟ်များ ဖြစ်ပါသည်)*")
+
+        st.markdown("#### ✨ ဇာတာတွင် ပါဝင်သော အဓိက ယောဂများ (Vedic Yogas)")
+        found_yogas = detect_yogas(lagna_rasi_idx, p_rasis, p_degs)
+        if found_yogas:
+            for y_title, y_detail in found_yogas:
+                st.success(f"**{y_title}** — {y_detail}")
+        else:
+            st.info("အထက်ပါ အဓိက ယောဂကြီးများ ဖွဲ့စည်းထားခြင်း မတွေ့ရှိပါ။")
 else:
     st.info("👉 ဘယ်ဘက်အပေါ်ထောင့်ရှိ >> ခလုတ်ကို နှိပ်၍ မွေးသက္ကရာဇ် အချက်အလက်များ ထည့်သွင်းပြီး '🔮 ဇာတာ တွက်ချက်မည်' ကို နှိပ်ပါ")
-
-
