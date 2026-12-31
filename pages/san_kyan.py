@@ -336,7 +336,7 @@ with tab3:
         + "\n\n".join(viber_list)
         + "\n\n━━━━━━━━━━━━━━━━━━━━\n"
         "🍀 အညံ့ပြေ၍ ကျန်းမာချမ်းသာစေရန် ကုသိုလ်ယတြာ\n"
-        f"{selected_yadaya}\n\n"
+        f"{sanskyin_yadaya}\n\n"
         "━━━━━━━━━━━━━━━━━━━━\n"
         "🌐 နေ့စဉ်တာရာဟောကိန်း အခမဲ့တွက်ချက်ရန် -\n"
         "https://myanmar-astrology-i8zp.onrender.com/"
