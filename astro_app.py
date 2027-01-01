@@ -376,15 +376,16 @@ if calc_btn:
     bhava_box[lagna_z].append(f"{O}b style='color:#d32f2f;'{C}လဂ် {int(lagna_deg % 30)}°{O}/b{C}")
     d9_box[lagna_nav_z].append(f"{O}b style='color:#d32f2f;'{C}လဂ်{O}/b{C}")
 
+    
     house_list.append({
-            "ဂြိုဟ် / လဂ်": f"{p_name}{' [ဝကြ]' if is_ret else ''}",
-            "ရာသီ (D1)": p_z,
-            "ဘာဝ": f"{bhava_num} တန့်",
-            "နဝင်း (D9)": p_nav_z,
-            "ဂြိုဟ်အား": dig,
-            "ဒီဂရီ": format_deg(p_deg),
-            "နက္ခတ်": find_nakshatra(p_deg)
-        })
+        "ဂြိုဟ် / လဂ်": "လဂ် (Ascendant)",
+        "ရာသီ (D1)": lagna_z,
+        "ဘာဝ": "၁ တန့် (တနု)",
+        "နဝင်း (D9)": lagna_nav_z,
+        "ဂြိုဟ်အား": "-",
+        "ဒီဂရီ": format_deg(lagna_deg),
+        "နက္ခတ်": find_nakshatra(lagna_deg)
+    })
 
 
        
