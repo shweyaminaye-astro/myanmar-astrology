@@ -231,14 +231,15 @@ def check_retrograde(planet_key, t, ayanamsa):
 
 def get_dignity_label(planet_key, rasi_idx):
     if planet_key in ["rahu", "ketu"]:
-        return ""
+        return "ဆာယာဂြိုဟ်"
     if rasi_idx == EXALT_SIGN.get(planet_key):
-        return "ဥစ်"
+        return "🌟 ဥစ်"
     if rasi_idx == DEBIL_SIGN.get(planet_key):
-        return "နိစ်"
-    if rasi_idx in OWN_SIGNS.get(planet_key, []):
-        return "ကသစ်"
-    return ""
+        return "⚠️ နိစ်"
+    if rasi_idx in OWN_SIGNS.get(planet_key, ()):
+        return "👑 ကသစ်"
+    return "ပုံမှန်"
+
 
 def detect_yogas(lagna_rasi, p_rasis, p_degs):
     yogas = []
@@ -376,13 +377,16 @@ if calc_btn:
     d9_box[lagna_nav_z].append(f"{O}b style='color:#d32f2f;'{C}လဂ်{O}/b{C}")
 
     house_list.append({
-        "ဂြိုဟ် / လဂ်": "လဂ် (Ascendant)",
-        "ရာသီ (D1)": lagna_z,
-        "ဘာဝ": "၁ တန့် (တနု)",
-        "နဝင်း (D9)": lagna_nav_z,
-        "ဒီဂရီ": format_deg(lagna_deg),
-        "အခြေအနေ / နက္ခတ်": find_nakshatra(lagna_deg)
-    })
+        "ဂြိုဟ် / လဂ်": f"{p_name}{' [ဝကြ]' if is_ret else ''}",
+        "ရာသီ (D1)": p_z,
+        "ဘာဝ": f"{bhava_num} တန့်",
+        "နဝင်း (D9)": p_nav_z,
+        "ဂြိုဟ်အား": dig,
+        "ဒီဂရီ": format_deg(p_deg),
+        "နက္ခတ်": find_nakshatra(p_deg)
+        })
+       
+
 
     natal_moon_deg = 0.0
     p_rasis, p_degs, retro_list = {}, {}, []
